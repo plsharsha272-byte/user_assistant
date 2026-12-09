@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="User Assistant" />
-  <title>user_assistant_v_25</title>
+  <title>user_assistant_v_28</title>
   <link id="pwaManifestLink" rel="manifest" />
   <link id="pwaIconLink" rel="icon" type="image/svg+xml" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
@@ -270,9 +270,32 @@
       <div class="surface-card p-4">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <h2 class="text-sm font-extrabold">📇 Contacts</h2>
-          <input id="homeContactSearch" type="text" oninput="renderHomeContacts()" placeholder="Search name or number..." class="w-44 px-2.5 py-1 rounded-lg text-xs bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          <div class="flex items-center gap-1.5">
+            <input id="homeContactSearch" type="text" oninput="renderHomeContacts()" placeholder="Search..." class="w-32 sm:w-40 px-2.5 py-1 rounded-lg text-xs bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+            <button onclick="toggleAddContactForm()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-extrabold">+ Add</button>
+          </div>
         </div>
-        <div id="homeContactsContainer" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+
+        <!-- Add Contact with Photo Form -->
+        <div id="addHomeContactBox" class="hidden surface-sub p-3 mb-2.5 space-y-2">
+          <div class="flex items-center gap-2.5">
+            <label for="newContactPhotoInput" class="w-11 h-11 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-base font-extrabold cursor-pointer overflow-hidden border border-sky-400/40 shrink-0" title="Add Contact Photo">
+              <span id="newContactPhotoPreview">📷</span>
+            </label>
+            <input id="newContactPhotoInput" type="file" accept="image/*" class="hidden" onchange="previewNewContactPhoto(event, 'home')" />
+            <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <input id="newContactNameInput" type="text" placeholder="Contact Name" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-900/80 border border-slate-700" />
+              <input id="newContactPhoneInput" type="tel" placeholder="Phone Number" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-900/80 border border-slate-700" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-1.5">
+            <button type="button" onclick="toggleAddContactForm()" class="px-3 py-1 rounded-lg surface-card text-[11px] font-bold">Cancel</button>
+            <button type="button" onclick="saveNewHomeContact()" class="accent-btn px-3.5 py-1 text-[11px]">Save Contact</button>
+          </div>
+        </div>
+
+        <input id="contactAvatarUpdateInput" type="file" accept="image/*" class="hidden" onchange="handleUpdateContactAvatar(event)" />
+        <div id="homeContactsContainer" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
       </div>
 
       <!-- Call History Section on Home -->
@@ -393,15 +416,23 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-base font-extrabold">👨‍👩‍👧‍👦 Family Contacts</h2>
-            <p class="text-xs opacity-75 mt-0.5">VIP priority ring; cutting a call sends automatic busy reply.</p>
+            <p class="text-xs opacity-75">Direct priority ring + cut-call busy auto-reply</p>
           </div>
-          <span id="familySlotCounter" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-sky-500/20 text-sky-300">3 / 10</span>
+          <span id="familySlotCounter" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">3 / 10</span>
         </div>
 
-        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="familyNameInput" type="text" placeholder="Member Name (e.g. Amma)" class="px-3 py-2 rounded-xl text-xs bg-slate-900/80 border border-slate-700" />
-          <input id="familyPhoneInput" type="tel" placeholder="Phone Number" class="px-3 py-2 rounded-xl text-xs bg-slate-900/80 border border-slate-700" />
-          <button onclick="addFamilyMember()" class="accent-btn py-2 px-3 text-xs">+ Add VIP</button>
+        <div class="mt-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <label for="newFamilyPhotoInput" class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-sm font-extrabold cursor-pointer overflow-hidden border border-sky-400/40 shrink-0" title="Add Family Photo">
+              <span id="newFamilyPhotoPreview">📷</span>
+            </label>
+            <input id="newFamilyPhotoInput" type="file" accept="image/*" class="hidden" onchange="previewNewContactPhoto(event, 'family')" />
+            <input id="familyNameInput" type="text" placeholder="Member Name (e.g. Amma)" class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-900/80 border border-slate-700" />
+          </div>
+          <div class="flex gap-2">
+            <input id="familyPhoneInput" type="tel" placeholder="Phone Number" class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-900/80 border border-slate-700" />
+            <button onclick="addFamilyMember()" class="accent-btn py-2 px-4 text-xs shrink-0">+ Add VIP</button>
+          </div>
         </div>
 
         <div id="familyListContainer" class="mt-3 space-y-2"></div>
@@ -471,7 +502,7 @@
               <h2 class="text-sm font-extrabold">👤 Profile</h2>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold">User Info</span>
             </div>
-            <p id="profileSummarySub" class="text-[11px] opacity-75 mt-0.5">User • +91 98480 55443</p>
+            <p id="profileSummarySub" class="text-[11px] opacity-75 mt-0.5">Tap to add your personal information</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 text-sky-400 text-xs font-extrabold">
@@ -698,7 +729,27 @@
 
           <div>
             <label class="block text-[11px] font-bold opacity-75 mb-1">Primary Phone Number</label>
-            <input id="profilePhoneInput" type="tel" placeholder="+91 98480 00000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+            <input id="profilePhoneInput" type="tel" placeholder="Enter phone number" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">Email Address</label>
+            <input id="profileEmailInput" type="email" placeholder="Enter email address" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">City / Location</label>
+            <input id="profileCityInput" type="text" placeholder="Enter your city / location" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">Profession / Work Info</label>
+            <input id="profileRoleInput" type="text" placeholder="Enter profession / work info" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">Emergency Backup Contact</label>
+            <input id="profileEmergencyInput" type="text" placeholder="Enter emergency relation & number" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
           </div>
 
           <div>
@@ -768,14 +819,14 @@
     const appState = {
       assistantName: 'User Assistant',
       userProfile: {
-        fullName: 'User',
+        fullName: '',
         photoDataUrl: '',
-        phone: '+91 98480 55443',
-        email: 'user@example.com',
-        city: 'Andhra Pradesh, India',
-        role: 'App User',
-        emergencyContact: 'Amma (+91 98480 11111)',
-        notes: 'Currently busy; take message or schedule callback.'
+        phone: '',
+        email: '',
+        city: '',
+        role: '',
+        emergencyContact: '',
+        notes: ''
       },
       language: 'en', // Ordered: 1. en, 2. te, 3. hi
       languageLocked: true,
@@ -796,32 +847,18 @@
       recentCallerTimestamps: {},
       alarms: [],
       familyMembers: [
-        { id: 1, name: 'Amma', phone: '+91 98480 11111' },
-        { id: 2, name: 'Nanna', phone: '+91 98480 22222' },
-        { id: 3, name: 'Sister', phone: '+91 98480 33333' }
+        { id: 1, name: 'Amma', phone: '', photoDataUrl: '' },
+        { id: 2, name: 'Nanna', phone: '', photoDataUrl: '' },
+        { id: 3, name: 'Sister', phone: '', photoDataUrl: '' }
       ],
-      contacts: [
-        { id: 101, name: 'Amma', phone: '+91 98480 11111', tag: 'Family VIP' },
-        { id: 102, name: 'Nanna', phone: '+91 98480 22222', tag: 'Family VIP' },
-        { id: 103, name: 'Sister', phone: '+91 98480 33333', tag: 'Family VIP' },
-        { id: 104, name: 'Kiran', phone: '+91 99887 76655', tag: 'Friend' },
-        { id: 105, name: 'Rahul Sharma', phone: '+91 98765 43210', tag: 'Work' },
-        { id: 106, name: 'Amazon Support', phone: '1800-3000-9009', tag: 'Support' }
-      ],
-      callHistory: [
-        { id: 201, caller: 'Amma', phone: '+91 98480 11111', isFamily: true, status: 'VIP Answered', summary: 'Asked when you will reach home for dinner.', time: '11:40 AM' },
-        { id: 202, caller: 'Delivery Executive', phone: '+91 91234 56789', isFamily: false, status: 'Handled by AI', summary: 'Parcel arrived at main gate; user notified.', time: '10:15 AM' },
-        { id: 203, caller: 'Nanna', phone: '+91 98480 22222', isFamily: true, status: 'Cut • Busy SMS Sent', summary: 'Auto-sent: "In a meeting, will call you right back!"', time: 'Yesterday' }
-      ],
-      messagesList: [
-        { id: 301, sender: 'Kiran', phone: '+91 99887 76655', category: 'personal', isFamily: false, text: 'Free ayyaka call cheyyi', time: '12:10 PM', hasCallbackIntent: true },
-        { id: 302, sender: 'HDFC Bank', phone: 'VM-HDFCBK', category: 'bank', isFamily: false, text: '482910 is your OTP for online transaction at Amazon. Do not share with anyone.', time: '11:55 AM', otp: '482910' },
-        { id: 303, sender: 'Amma', phone: '+91 98480 11111', category: 'personal', isFamily: true, text: 'Lunch time ki intiki vasthava? Call cheyyi.', time: '11:30 AM', hasCallbackIntent: true },
-        { id: 304, sender: 'Delhivery', phone: 'AX-DLHIVR', category: 'delivery', isFamily: false, text: 'Your package is out for delivery today. Delivery agent will call on arrival.', time: '09:45 AM' },
-        { id: 305, sender: 'Nanna', phone: '+91 98480 22222', category: 'personal', isFamily: true, text: 'Evening bank work undi, 5 PM ki call cheyyi.', time: 'Yesterday', hasCallbackIntent: true }
-      ],
+      contacts: [],
+      pendingContactPhoto: '',
+      pendingFamilyPhoto: '',
+      editingAvatarTarget: null,
+      callHistory: [],
+      messagesList: [],
       messageFilter: 'all',
-      activeReplyTarget: { sender: 'Kiran', phone: '+91 99887 76655', text: 'Free ayyaka call cheyyi' },
+      activeReplyTarget: { sender: '', phone: '', text: '' },
       permissions: { mic: true, contacts: true, smsDuplicate: true, files: false, biometric: true },
       deviceFiles: []
     };
@@ -1707,6 +1744,97 @@
     // =========================================================================
     // HOME (CONTACTS & CALL HISTORY), FAMILY MESSAGES/CALLS & MESSAGES APP
     // =========================================================================
+    function toggleAddContactForm() {
+      const box = document.getElementById('addHomeContactBox');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (box.classList.contains('hidden')) {
+        appState.pendingContactPhoto = '';
+        const prev = document.getElementById('newContactPhotoPreview');
+        if (prev) prev.innerHTML = '📷';
+      }
+    }
+
+    function previewNewContactPhoto(event, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        if (target === 'home') {
+          appState.pendingContactPhoto = dataUrl;
+          const prev = document.getElementById('newContactPhotoPreview');
+          if (prev) prev.innerHTML = `<img src="${dataUrl}" alt="Contact" class="w-full h-full object-cover" />`;
+        } else {
+          appState.pendingFamilyPhoto = dataUrl;
+          const prev = document.getElementById('newFamilyPhotoPreview');
+          if (prev) prev.innerHTML = `<img src="${dataUrl}" alt="Family" class="w-full h-full object-cover" />`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveNewHomeContact() {
+      const name = document.getElementById('newContactNameInput').value.trim();
+      const phone = document.getElementById('newContactPhoneInput').value.trim();
+      if (!name && !phone) {
+        showToast('Enter contact name or phone number.', '⚠️');
+        return;
+      }
+      appState.contacts.unshift({
+        id: Date.now(),
+        name: name || phone,
+        phone,
+        tag: 'Contact',
+        photoDataUrl: appState.pendingContactPhoto || ''
+      });
+      document.getElementById('newContactNameInput').value = '';
+      document.getElementById('newContactPhoneInput').value = '';
+      const photoInput = document.getElementById('newContactPhotoInput');
+      if (photoInput) photoInput.value = '';
+      appState.pendingContactPhoto = '';
+      const prev = document.getElementById('newContactPhotoPreview');
+      if (prev) prev.innerHTML = '📷';
+      document.getElementById('addHomeContactBox').classList.add('hidden');
+      renderHomeContacts();
+      showToast(`Saved ${name || phone} to Contacts!`, '📇');
+    }
+
+    function triggerContactAvatarUpload(type, id) {
+      appState.editingAvatarTarget = { type, id };
+      const input = document.getElementById('contactAvatarUpdateInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleUpdateContactAvatar(event) {
+      const file = event.target.files && event.target.files[0];
+      const target = appState.editingAvatarTarget;
+      if (!file || !target) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        if (target.type === 'home') {
+          const item = appState.contacts.find(c => c.id === target.id);
+          if (item) item.photoDataUrl = dataUrl;
+          renderHomeContacts();
+        } else if (target.type === 'family') {
+          const fam = appState.familyMembers.find(m => m.id === target.id);
+          if (fam) {
+            fam.photoDataUrl = dataUrl;
+            const linked = appState.contacts.find(c => c.name === fam.name && c.phone === fam.phone);
+            if (linked) linked.photoDataUrl = dataUrl;
+          }
+          renderFamilyList();
+          renderHomeContacts();
+        }
+        showToast('Contact photo updated!', '📷');
+      };
+      reader.readAsDataURL(file);
+    }
+
     function renderHomeContacts() {
       const box = document.getElementById('homeContactsContainer');
       if (!box) return;
@@ -1715,24 +1843,36 @@
         c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q)
       );
       if (!filtered.length) {
-        box.innerHTML = '<p class="text-xs opacity-65 py-2">No matching contacts.</p>';
+        box.innerHTML = '<p class="text-xs opacity-65 py-2">No contacts added yet. Tap "+ Add" above or sync contacts in Settings.</p>';
         return;
       }
-      box.innerHTML = filtered.map(c => `
+      box.innerHTML = filtered.map(c => {
+        const initial = c.name ? c.name.trim().charAt(0).toUpperCase() : '👤';
+        const avatarHtml = c.photoDataUrl
+          ? `<img src="${c.photoDataUrl}" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover" />`
+          : `<span>${escapeHtml(initial)}</span>`;
+        return `
         <div class="surface-sub p-2.5 flex items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-extrabold">${escapeHtml(c.name)}</span>
-              <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-bold">${escapeHtml(c.tag)}</span>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="triggerContactAvatarUpload('home', ${c.id})" class="relative w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-sm font-extrabold overflow-hidden border border-sky-400/30 shrink-0" title="Tap to add/change photo">
+              ${avatarHtml}
+              <span class="absolute bottom-0 right-0 text-[9px] bg-slate-950/80 px-1 rounded-tl">📷</span>
+            </button>
+            <div class="truncate">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold truncate">${escapeHtml(c.name)}</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-bold shrink-0">${escapeHtml(c.tag)}</span>
+              </div>
+              <div class="text-[11px] opacity-75 font-mono">${escapeHtml(c.phone || 'No number set')}</div>
             </div>
-            <div class="text-[11px] opacity-75 font-mono">${escapeHtml(c.phone)}</div>
           </div>
-          <div class="flex gap-1.5">
+          <div class="flex gap-1.5 shrink-0">
             <button onclick="selectMessageReplyTarget('${escapeHtml(c.name)}', '${escapeHtml(c.phone)}', 'Quick message from Contacts'); switchTab('messages');" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold" title="Message">💬</button>
-            <button onclick="showToast('Calling ${escapeHtml(c.name)} (${escapeHtml(c.phone)})...', '📞')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold" title="Call">📞</button>
+            <button onclick="showToast('Calling ${escapeHtml(c.name)}...', '📞')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold" title="Call">📞</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderCallHistory() {
@@ -1818,7 +1958,7 @@
       });
       if (badge) badge.textContent = `${appState.messagesList.length} Messages`;
       if (!filtered.length) {
-        box.innerHTML = '<p class="text-xs opacity-65 py-4 text-center">No messages match this filter.</p>';
+        box.innerHTML = '<p class="text-xs opacity-65 py-4 text-center">No messages yet.</p>';
         return;
       }
       box.innerHTML = filtered.map(m => `
@@ -1842,8 +1982,14 @@
 
     function selectMessageReplyTarget(sender, phone, text) {
       appState.activeReplyTarget = { sender, phone, text };
-      document.getElementById('replyTargetLabel').textContent = `Reply to: ${sender} (${phone})`;
-      document.getElementById('activeMsgThreadPreview').textContent = `"${text}"`;
+      const labelEl = document.getElementById('replyTargetLabel');
+      const prevEl = document.getElementById('activeMsgThreadPreview');
+      if (labelEl) {
+        labelEl.textContent = sender ? `Reply to: ${sender}${phone ? ' (' + phone + ')' : ''}` : 'Select a message above to reply';
+      }
+      if (prevEl) {
+        prevEl.textContent = text ? `"${text}"` : '';
+      }
     }
 
     function sendReplyViaSystemMessagesApp() {
@@ -1851,6 +1997,10 @@
       const replyText = input.value.trim();
       if (!replyText) return;
       const target = appState.activeReplyTarget;
+      if (!target || (!target.sender && !target.phone)) {
+        showToast('Select a message or contact first to reply.', '💬');
+        return;
+      }
       input.value = '';
 
       // Trigger native system SMS app handoff (sms: URI) while keeping duplicate reader unlinked
@@ -1883,19 +2033,33 @@
     // =========================================================================
     function renderFamilyList() {
       const box = document.getElementById('familyListContainer');
-      document.getElementById('familySlotCounter').textContent = `${appState.familyMembers.length} / 10`;
-      box.innerHTML = appState.familyMembers.map(m => `
-        <div class="surface-sub p-3 flex items-center justify-between">
-          <div>
-            <div class="text-xs font-extrabold">❤️ ${escapeHtml(m.name)}</div>
-            <div class="text-[11px] opacity-75">${escapeHtml(m.phone)}</div>
+      const counterEl = document.getElementById('familySlotCounter');
+      if (counterEl) counterEl.textContent = `${appState.familyMembers.length} / 10`;
+      if (!box) return;
+      box.innerHTML = appState.familyMembers.map(m => {
+        const initial = m.name ? m.name.trim().charAt(0).toUpperCase() : '❤️';
+        const avatarHtml = m.photoDataUrl
+          ? `<img src="${m.photoDataUrl}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" />`
+          : `<span>${escapeHtml(initial)}</span>`;
+        return `
+        <div class="surface-sub p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="triggerContactAvatarUpload('family', ${m.id})" class="relative w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-sm font-extrabold overflow-hidden border border-rose-400/30 shrink-0" title="Tap to add/change photo">
+              ${avatarHtml}
+              <span class="absolute bottom-0 right-0 text-[9px] bg-slate-950/80 px-1 rounded-tl">📷</span>
+            </button>
+            <div class="truncate">
+              <div class="text-xs font-extrabold truncate">❤️ ${escapeHtml(m.name)}</div>
+              <div class="text-[11px] opacity-75 font-mono">${escapeHtml(m.phone || 'Number not added yet')}</div>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="showToast('Calling ${escapeHtml(m.name)}...', '📞')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">📞</button>
             <button onclick="removeFamilyMember(${m.id})" class="text-xs px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Remove</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
       renderFamilySectionExtras();
     }
 
@@ -1910,10 +2074,16 @@
         showToast('Enter both name and phone number.', '⚠️');
         return;
       }
-      appState.familyMembers.push({ id: Date.now(), name, phone });
-      appState.contacts.unshift({ id: Date.now() + 1, name, phone, tag: 'Family VIP' });
+      const photoDataUrl = appState.pendingFamilyPhoto || '';
+      appState.familyMembers.push({ id: Date.now(), name, phone, photoDataUrl });
+      appState.contacts.unshift({ id: Date.now() + 1, name, phone, tag: 'Family VIP', photoDataUrl });
       document.getElementById('familyNameInput').value = '';
       document.getElementById('familyPhoneInput').value = '';
+      const famPhotoInput = document.getElementById('newFamilyPhotoInput');
+      if (famPhotoInput) famPhotoInput.value = '';
+      appState.pendingFamilyPhoto = '';
+      const famPrev = document.getElementById('newFamilyPhotoPreview');
+      if (famPrev) famPrev.innerHTML = '📷';
       renderFamilyList();
       renderHomeContacts();
       showToast(`${name} added to Family VIP Group!`, '👨‍👩‍👧‍👦');
@@ -2429,6 +2599,7 @@
       loadUserProfile();
       playWelcomeSplashSequence();
       syncLanguageLockUi();
+      selectMessageReplyTarget('', '', '');
       renderHomeContacts();
       renderCallHistory();
       renderFamilyList();
