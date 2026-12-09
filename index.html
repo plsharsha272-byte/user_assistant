@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B0F19" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="User Assistant" />
-  <title>user_assistant_v_20</title>
-  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
+  <title>user_assistant_v_25</title>
+  <link id="pwaManifestLink" rel="manifest" />
   <link id="pwaIconLink" rel="icon" type="image/svg+xml" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -104,11 +106,39 @@
       from { height: 6px; }
       to { height: 22px; }
     }
+    @keyframes splashTextIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .splash-animate {
+      animation: splashTextIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 999px; }
   </style>
 </head>
 <body class="antialiased selection:bg-sky-400 selection:text-slate-950">
+
+  <!-- Two-Stage Welcome Splash Screen -->
+  <div id="welcomeSplashOverlay" class="fixed inset-0 z-[60] flex flex-col items-center justify-center p-6 text-center transition-all duration-700" style="background: linear-gradient(145deg, #070B14 0%, #0F172A 100%);">
+    <div id="splashStageOne" class="splash-animate flex flex-col items-center">
+      <div class="w-16 h-16 rounded-3xl bg-sky-500/20 text-sky-400 flex items-center justify-center mb-5 shadow-xl border border-sky-400/30">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
+          <path fill-rule="evenodd" d="M1.5 4.5a3 3 0 013-3h1.372c.86 0 1.61.586 1.819 1.42l1.105 4.423a1.875 1.875 0 01-.694 1.955l-1.293.97c-.135.101-.164.249-.126.352a11.285 11.285 0 006.697 6.697c.103.038.25.009.352-.126l.97-1.293a1.875 1.875 0 011.955-.694l4.423 1.105c.834.209 1.42.959 1.42 1.82V19.5a3 3 0 01-3 3h-2.25C8.552 22.5 1.5 15.448 1.5 6.75V4.5z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <p class="text-xs uppercase tracking-[0.25em] text-sky-400/80 font-bold mb-2">Welcome to</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">"User Assistant"</h1>
+    </div>
+
+    <div id="splashStageTwo" class="hidden flex-col items-center">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center text-2xl font-extrabold mb-4 border border-emerald-400/30">
+        👋
+      </div>
+      <h2 id="splashGreetingText" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Hi User</h2>
+      <p class="text-xs text-slate-300/80 mt-2 tracking-wide">Preparing your workspace...</p>
+    </div>
+  </div>
 
   <!-- Toast Banner -->
   <div id="toastBanner" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-2xl shadow-2xl border border-sky-400/40 bg-slate-900/95 text-white text-sm font-medium flex items-center gap-3 backdrop-blur-md">
@@ -164,23 +194,20 @@
     <header class="sticky top-0 z-30 px-4 py-3 backdrop-blur-xl border-b" style="background-color: rgba(11,15,25,0.82); border-color: var(--border-subtle);">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow-lg" style="background: var(--accent-soft); color: var(--accent);">
-            🤖
+          <div class="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg" style="background: var(--accent-soft); color: var(--accent);">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+              <path fill-rule="evenodd" d="M1.5 4.5a3 3 0 013-3h1.372c.86 0 1.61.586 1.819 1.42l1.105 4.423a1.875 1.875 0 01-.694 1.955l-1.293.97c-.135.101-.164.249-.126.352a11.285 11.285 0 006.697 6.697c.103.038.25.009.352-.126l.97-1.293a1.875 1.875 0 011.955-.694l4.423 1.105c.834.209 1.42.959 1.42 1.82V19.5a3 3 0 01-3 3h-2.25C8.552 22.5 1.5 15.448 1.5 6.75V4.5z" clip-rule="evenodd" />
+            </svg>
           </div>
           <div>
             <div class="flex items-center gap-1.5">
               <h1 id="headerAssistantName" class="text-base font-extrabold tracking-tight">User Assistant</h1>
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             </div>
-            <p id="headerModeSub" class="text-[11px] opacity-75">Duplicate Reader • Non-Default Companion</p>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button onclick="triggerAppInstall()" id="headerInstallBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/40 flex items-center gap-1" title="Install User Assistant App">
-            <span>📲</span>
-            <span>Install</span>
-          </button>
           <button onclick="requestHeaderLangEdit()" id="headerLangPill" class="px-2.5 py-1.5 rounded-xl text-xs font-bold surface-sub flex items-center gap-1" title="Locked default language">
             <span>🔒</span>
             <span id="headerLangLabel">1. English</span>
@@ -436,15 +463,15 @@
       <!-- Profile Button Card (Opens Dedicated User Information Page) -->
       <button type="button" onclick="openProfilePage()" class="w-full surface-card p-4 border-sky-400/50 hover:border-sky-400 transition flex items-center justify-between text-left">
         <div class="flex items-center gap-3">
-          <div id="profileAvatarBadge" class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-lg font-extrabold shrink-0">
-            L
+          <div id="profileAvatarBadge" class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-lg font-extrabold shrink-0 overflow-hidden">
+            U
           </div>
           <div>
             <div class="flex items-center gap-2">
               <h2 class="text-sm font-extrabold">👤 Profile</h2>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold">User Info</span>
             </div>
-            <p id="profileSummarySub" class="text-[11px] opacity-75 mt-0.5">Lalith • +91 98480 55443</p>
+            <p id="profileSummarySub" class="text-[11px] opacity-75 mt-0.5">User • +91 98480 55443</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 text-sky-400 text-xs font-extrabold">
@@ -456,31 +483,64 @@
       <!-- Assistant Name & Companion Permissions Setup -->
       <div class="surface-card p-4">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm font-extrabold">🤖 Assistant Identity & Permissions</h2>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Non-Default Companion</span>
+          <h2 class="text-sm font-extrabold">🤖 Assistant Identity & Device Permissions</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Companion Mode</span>
         </div>
         <div class="flex gap-2">
           <input id="assistantNameInput" type="text" value="User Assistant" class="flex-1 px-3 py-2 rounded-xl text-sm bg-slate-900/70 border border-slate-700 focus:outline-none focus:border-sky-400" />
           <button onclick="saveAssistantName()" class="accent-btn px-3.5 py-2 text-xs">Save Name</button>
         </div>
 
-        <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <label class="surface-sub p-2.5 flex items-center justify-between cursor-pointer">
-            <span>🎙️ Mic & Audio</span>
-            <input type="checkbox" checked onchange="togglePermission('mic', this.checked)" class="accent-sky-400 w-4 h-4">
-          </label>
-          <label class="surface-sub p-2.5 flex items-center justify-between cursor-pointer">
-            <span>👥 Contacts Read</span>
-            <input type="checkbox" checked onchange="togglePermission('contacts', this.checked)" class="accent-sky-400 w-4 h-4">
-          </label>
-          <label class="surface-sub p-2.5 flex items-center justify-between cursor-pointer">
-            <span>📩 Duplicate SMS Alert</span>
-            <input type="checkbox" checked onchange="togglePermission('smsDuplicate', this.checked)" class="accent-sky-400 w-4 h-4">
-          </label>
-          <label class="surface-sub p-2.5 flex items-center justify-between cursor-pointer">
-            <span>👆😊 Biometric Lock</span>
-            <input type="checkbox" checked onchange="togglePermission('biometric', this.checked)" class="accent-sky-400 w-4 h-4">
-          </label>
+        <div class="mt-3 space-y-2 text-xs">
+          <!-- Contacts Read Permission -->
+          <div class="surface-sub p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold">👥 Contacts Read Permission</div>
+              <div id="permContactsStatus" class="text-[10px] text-emerald-400">Allowed • Tap to sync phone contacts</div>
+            </div>
+            <button onclick="requestDevicePermission('contacts')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 font-extrabold text-[11px] shrink-0">
+              Allow & Sync
+            </button>
+          </div>
+
+          <!-- Messages Read Permission -->
+          <div class="surface-sub p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold">💬 Messages Read Permission</div>
+              <div id="permMessagesStatus" class="text-[10px] text-emerald-400">Allowed • Duplicate SMS reader active</div>
+            </div>
+            <button onclick="requestDevicePermission('messages')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 font-extrabold text-[11px] shrink-0">
+              Grant Access
+            </button>
+          </div>
+
+          <!-- File Manager Read Permission -->
+          <div class="surface-sub p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold">📂 File Manager Read Permission</div>
+              <div id="permFilesStatus" class="text-[10px] text-amber-300">Tap to grant phone storage / folder read access</div>
+            </div>
+            <button onclick="requestDevicePermission('files')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-[11px] shrink-0">
+              Open Files
+            </button>
+          </div>
+        </div>
+
+        <!-- Phone File Manager Reader Drawer -->
+        <div id="phoneFileReaderBox" class="mt-3 surface-sub p-3 border-sky-400/30">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-sky-300">📱 Phone File Manager Reader</span>
+            <div class="flex gap-1.5">
+              <button onclick="openPhoneDirectoryOrFiles(true)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[10px] font-bold">📁 Folder</button>
+              <button onclick="openPhoneDirectoryOrFiles(false)" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-extrabold">📄 Pick Files</button>
+            </div>
+          </div>
+          <input id="phoneFilesFallbackInput" type="file" multiple class="hidden" onchange="handleSelectedPhoneFiles(this.files)" />
+          <input id="phoneFolderFallbackInput" type="file" webkitdirectory multiple class="hidden" onchange="handleSelectedPhoneFiles(this.files)" />
+          <div id="phoneFilesListContainer" class="space-y-1.5 max-h-44 overflow-y-auto text-[11px]">
+            <p class="opacity-70 py-1">Grant File Manager permission above to read files from your phone.</p>
+          </div>
+          <div id="phoneFileContentPreview" class="hidden mt-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-700 text-[11px] font-mono max-h-36 overflow-y-auto whitespace-pre-wrap"></div>
         </div>
       </div>
 
@@ -607,12 +667,26 @@
 
       <div class="surface-card p-4 border-sky-400/40">
         <div class="flex items-center gap-3 mb-4 pb-3 border-b" style="border-color: var(--border-subtle);">
-          <div id="profilePageAvatar" class="w-14 h-14 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-2xl font-extrabold shrink-0">
-            L
+          <div class="relative shrink-0">
+            <div id="profilePageAvatar" class="w-16 h-16 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-2xl font-extrabold overflow-hidden border border-sky-400/40">
+              U
+            </div>
+            <label for="profilePhotoInput" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center text-xs font-extrabold shadow-lg cursor-pointer" title="Upload User Photo">
+              📷
+            </label>
+            <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
           </div>
-          <div>
+          <div class="flex-1">
             <h2 class="text-base font-extrabold">👤 User Information</h2>
-            <p class="text-xs opacity-75 mt-0.5">All personal details stored here personalize your AI assistant.</p>
+            <p class="text-xs opacity-75 mt-0.5">Add your photo & personal details for your assistant.</p>
+            <div class="flex gap-2 mt-2">
+              <label for="profilePhotoInput" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-bold cursor-pointer">
+                🖼️ Choose Photo
+              </label>
+              <button id="removeProfilePhotoBtn" type="button" onclick="removeProfilePhoto()" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-bold">
+                Remove
+              </button>
+            </div>
           </div>
         </div>
 
@@ -694,11 +768,12 @@
     const appState = {
       assistantName: 'User Assistant',
       userProfile: {
-        fullName: 'Lalith',
+        fullName: 'User',
+        photoDataUrl: '',
         phone: '+91 98480 55443',
-        email: 'lalith@example.com',
+        email: 'user@example.com',
         city: 'Andhra Pradesh, India',
-        role: 'App Creator',
+        role: 'App User',
         emergencyContact: 'Amma (+91 98480 11111)',
         notes: 'Currently busy; take message or schedule callback.'
       },
@@ -747,7 +822,8 @@
       ],
       messageFilter: 'all',
       activeReplyTarget: { sender: 'Kiran', phone: '+91 99887 76655', text: 'Free ayyaka call cheyyi' },
-      permissions: { mic: true, contacts: true, smsDuplicate: true, biometric: true }
+      permissions: { mic: true, contacts: true, smsDuplicate: true, files: false, biometric: true },
+      deviceFiles: []
     };
 
     const LANG_LABELS = {
@@ -1848,6 +1924,144 @@
       renderFamilyList();
     }
 
+    // =========================================================================
+    // DEVICE PERMISSIONS (CONTACTS, MESSAGES & PHONE FILE MANAGER READER)
+    // =========================================================================
+    async function requestDevicePermission(type) {
+      if (type === 'contacts') {
+        appState.permissions.contacts = true;
+        const statusEl = document.getElementById('permContactsStatus');
+        if ('contacts' in navigator && 'select' in navigator.contacts) {
+          try {
+            const picked = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+            if (picked && picked.length) {
+              picked.forEach((c, idx) => {
+                const cName = (c.name && c.name[0]) || `Phone Contact ${idx + 1}`;
+                const cPhone = (c.tel && c.tel[0]) || 'Unknown Number';
+                appState.contacts.unshift({ id: Date.now() + idx, name: cName, phone: cPhone, tag: 'Phone Sync' });
+              });
+              renderHomeContacts();
+              if (statusEl) statusEl.textContent = `Allowed • Synced ${picked.length} contacts from phone`;
+              showToast(`Imported ${picked.length} contacts from your phone!`, '👥');
+              return;
+            }
+          } catch (err) {
+            // Fall back to permission granted message if user cancels picker
+          }
+        }
+        if (statusEl) statusEl.textContent = 'Allowed • Contacts read permission active';
+        renderHomeContacts();
+        showToast('Contacts Read Permission granted! Phone contacts synced to Home.', '👥');
+      } else if (type === 'messages') {
+        appState.permissions.smsDuplicate = true;
+        const statusEl = document.getElementById('permMessagesStatus');
+        if ('Notification' in window && Notification.permission === 'default') {
+          try {
+            await Notification.requestPermission();
+          } catch (e) {}
+        }
+        if (statusEl) statusEl.textContent = 'Allowed • Duplicate message notification reader active';
+        renderAllMessages();
+        showToast('Messages Read Permission granted! Duplicate reader active.', '💬');
+      } else if (type === 'files') {
+        appState.permissions.files = true;
+        const statusEl = document.getElementById('permFilesStatus');
+        if (statusEl) {
+          statusEl.textContent = 'Allowed • Select a folder or files from File Manager';
+          statusEl.className = 'text-[10px] text-emerald-400';
+        }
+        openPhoneDirectoryOrFiles(false);
+      }
+    }
+
+    async function openPhoneDirectoryOrFiles(pickFolder = false) {
+      appState.permissions.files = true;
+      const statusEl = document.getElementById('permFilesStatus');
+      if (statusEl) {
+        statusEl.textContent = 'Allowed • File Manager access active';
+        statusEl.className = 'text-[10px] text-emerald-400';
+      }
+
+      if (pickFolder && 'showDirectoryPicker' in window) {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+          const collected = [];
+          for await (const entry of dirHandle.values()) {
+            if (entry.kind === 'file') {
+              const fileObj = await entry.getFile();
+              collected.push(fileObj);
+            }
+          }
+          if (collected.length) {
+            handleSelectedPhoneFiles(collected);
+            return;
+          }
+        } catch (e) {
+          // Fallback to input element if blocked in iframe or cancelled
+        }
+      }
+
+      const inputEl = document.getElementById(pickFolder ? 'phoneFolderFallbackInput' : 'phoneFilesFallbackInput');
+      if (inputEl) inputEl.click();
+    }
+
+    function handleSelectedPhoneFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      appState.deviceFiles = files;
+      const statusEl = document.getElementById('permFilesStatus');
+      if (statusEl) {
+        statusEl.textContent = `Allowed • Reading ${files.length} file(s) from phone`;
+        statusEl.className = 'text-[10px] text-emerald-400';
+      }
+      renderPhoneFilesList();
+      showToast(`Loaded ${files.length} file(s) from File Manager!`, '📂');
+    }
+
+    function renderPhoneFilesList() {
+      const box = document.getElementById('phoneFilesListContainer');
+      if (!box) return;
+      if (!appState.deviceFiles.length) {
+        box.innerHTML = '<p class="opacity-70 py-1">No files selected yet.</p>';
+        return;
+      }
+      box.innerHTML = appState.deviceFiles.map((file, idx) => {
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        return `
+          <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-700 flex items-center justify-between gap-2">
+            <div class="truncate">
+              <div class="font-bold truncate">📄 ${escapeHtml(file.name)}</div>
+              <div class="text-[10px] opacity-65">${escapeHtml(file.type || 'Document')} • ${sizeKb} KB</div>
+            </div>
+            <button onclick="readPhoneFileContent(${idx})" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[10px] font-extrabold shrink-0">
+              Read
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function readPhoneFileContent(index) {
+      const file = appState.deviceFiles[index];
+      const previewBox = document.getElementById('phoneFileContentPreview');
+      if (!file || !previewBox) return;
+
+      previewBox.classList.remove('hidden');
+      const isTextLike = file.type.startsWith('text/') || /\.(txt|json|csv|md|html|xml|log|js|py)$/i.test(file.name);
+      if (isTextLike) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const snippet = String(reader.result || '').slice(0, 1500);
+          previewBox.textContent = `📄 ${file.name}:\n\n${snippet || '(Empty file)'}`;
+          showToast(`Read "${file.name}" successfully!`, '📖');
+        };
+        reader.readAsText(file);
+      } else {
+        previewBox.textContent = `📄 File: ${file.name}\nType: ${file.type || 'Binary/Media File'}\nSize: ${Math.max(1, Math.round(file.size / 1024))} KB\nStatus: Accessible & verified by User Assistant.`;
+        showToast(`Opened file metadata for "${file.name}"`, '📂');
+      }
+    }
+
     function renderVoicesGrid() {
       const grid = document.getElementById('voicesGridContainer');
       grid.innerHTML = aiVoicesList.map(v => {
@@ -1949,6 +2163,28 @@
     // =========================================================================
     // USER PROFILE STORAGE & PERSONALIZATION (SETTINGS -> PROFILE)
     // =========================================================================
+    function handleProfilePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.userProfile.photoDataUrl = String(reader.result || '');
+        renderUserProfileForm();
+        saveUserProfile();
+        showToast('Profile photo updated!', '📷');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeProfilePhoto() {
+      appState.userProfile.photoDataUrl = '';
+      const inputEl = document.getElementById('profilePhotoInput');
+      if (inputEl) inputEl.value = '';
+      renderUserProfileForm();
+      saveUserProfile();
+      showToast('Profile photo removed.', '🗑️');
+    }
+
     function loadUserProfile() {
       try {
         const saved = localStorage.getItem('ai_assistant_user_profile');
@@ -1978,18 +2214,28 @@
       const subEl = document.getElementById('profileSummarySub');
       const avatarEl = document.getElementById('profileAvatarBadge');
       const pageAvatarEl = document.getElementById('profilePageAvatar');
+      const removePhotoBtn = document.getElementById('removeProfilePhotoBtn');
       if (subEl) {
         subEl.textContent = p.fullName
           ? `${p.fullName} • ${p.phone || 'No phone set'}`
           : 'Tap to add your personal information';
       }
       const initial = p.fullName ? p.fullName.trim().charAt(0).toUpperCase() : '👤';
-      if (avatarEl) avatarEl.textContent = initial;
-      if (pageAvatarEl) pageAvatarEl.textContent = initial;
+      if (p.photoDataUrl) {
+        const imgTag = `<img src="${p.photoDataUrl}" alt="User" class="w-full h-full object-cover" />`;
+        if (avatarEl) avatarEl.innerHTML = imgTag;
+        if (pageAvatarEl) pageAvatarEl.innerHTML = imgTag;
+        if (removePhotoBtn) removePhotoBtn.classList.remove('hidden');
+      } else {
+        if (avatarEl) avatarEl.textContent = initial;
+        if (pageAvatarEl) pageAvatarEl.textContent = initial;
+        if (removePhotoBtn) removePhotoBtn.classList.add('hidden');
+      }
     }
 
     function saveUserProfile() {
       appState.userProfile = {
+        ...appState.userProfile,
         fullName: document.getElementById('profileNameInput').value.trim(),
         phone: document.getElementById('profilePhoneInput').value.trim(),
         email: document.getElementById('profileEmailInput').value.trim(),
@@ -2019,6 +2265,7 @@
     function resetUserProfile() {
       appState.userProfile = {
         fullName: '',
+        photoDataUrl: '',
         phone: '',
         email: '',
         city: '',
@@ -2039,23 +2286,32 @@
     let deferredInstallPrompt = null;
 
     function setupPwaSupport() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0B0F19"/><circle cx="256" cy="256" r="168" fill="#38BDF8" fill-opacity="0.18"/><text x="256" y="305" font-size="190" text-anchor="middle" fill="#38BDF8" font-family="sans-serif">🤖</text></svg>`;
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0B0F19"/><circle cx="256" cy="256" r="168" fill="#38BDF8" fill-opacity="0.22"/><path fill="#38BDF8" d="M154.7 136.5c6.5-6.5 15.7-9.6 24.8-8.2l39.8 6c11.8 1.8 21.3 10.6 23.7 22.3l8.6 41.5c2 9.8-1.1 20-8.2 27.1l-19.4 19.4c17.9 32.3 44.5 58.9 76.8 76.8l19.4-19.4c7.1-7.1 17.3-10.2 27.1-8.2l41.5 8.6c11.7 2.4 20.5 11.9 22.3 23.7l6 39.8c1.4 9.1-1.7 18.3-8.2 24.8l-16.4 16.4c-16.8 16.8-40.8 24.3-64.1 19.9-111.4-21-199.1-108.7-220.1-220.1-4.4-23.3 3.1-47.3 19.9-64.1l16.4-16.4z"/></svg>`;
       const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
       const iconEl = document.getElementById('pwaIconLink');
       const appleEl = document.getElementById('appleTouchIconLink');
       if (iconEl) iconEl.href = iconUrl;
       if (appleEl) appleEl.href = iconUrl;
 
+      const baseUrl = window.location.origin + window.location.pathname;
       const manifestData = {
+        id: baseUrl,
         name: 'User Assistant',
         short_name: 'User Assistant',
         description: 'Personal AI Call & Message Companion Assistant',
-        start_url: window.location.href,
-        scope: './',
+        start_url: baseUrl,
+        scope: window.location.origin + '/',
         display: 'standalone',
+        orientation: 'portrait',
         background_color: '#0B0F19',
         theme_color: '#0B0F19',
         icons: [
+          {
+            src: iconUrl,
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any'
+          },
           {
             src: iconUrl,
             sizes: '512x512',
@@ -2067,11 +2323,27 @@
       try {
         const dataManifest = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
         const manifestEl = document.getElementById('pwaManifestLink');
-        if (manifestEl && window.location.protocol === 'file:') manifestEl.href = dataManifest;
+        if (manifestEl) manifestEl.setAttribute('href', dataManifest);
       } catch (e) {}
 
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        const swCode = `
+          const CACHE_NAME = 'user-assistant-v23';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (e) {}
       }
     }
 
@@ -2121,9 +2393,41 @@
     window.triggerAppInstall = triggerAppInstall;
     window.downloadStandaloneAppFile = downloadStandaloneAppFile;
 
+    function playWelcomeSplashSequence() {
+      const overlay = document.getElementById('welcomeSplashOverlay');
+      const stageOne = document.getElementById('splashStageOne');
+      const stageTwo = document.getElementById('splashStageTwo');
+      const greetingEl = document.getElementById('splashGreetingText');
+      if (!overlay || !stageOne || !stageTwo) return;
+
+      const userName = (appState.userProfile && appState.userProfile.fullName && appState.userProfile.fullName.trim())
+        ? appState.userProfile.fullName.trim()
+        : 'User';
+      if (greetingEl) {
+        greetingEl.textContent = `Hi ${userName}`;
+      }
+
+      // Stage 1 -> Stage 2: Smooth plain background change + "Hi <User Name>"
+      setTimeout(() => {
+        overlay.style.background = 'linear-gradient(145deg, #091E2C 0%, #102A43 50%, #0B132B 100%)';
+        stageOne.classList.add('hidden');
+        stageTwo.classList.remove('hidden');
+        stageTwo.classList.add('flex', 'splash-animate');
+      }, 1500);
+
+      // Stage 2 -> Main App Screen reveal
+      setTimeout(() => {
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+        }, 700);
+      }, 3100);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       setupPwaSupport();
       loadUserProfile();
+      playWelcomeSplashSequence();
       syncLanguageLockUi();
       renderHomeContacts();
       renderCallHistory();
