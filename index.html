@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="User Assistant" />
-  <title>user_assistant_v_18</title>
-  <link id="pwaManifestLink" rel="manifest" />
+  <title>user_assistant_v_20</title>
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
   <link id="pwaIconLink" rel="icon" type="image/svg+xml" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -2050,7 +2050,7 @@
         name: 'User Assistant',
         short_name: 'User Assistant',
         description: 'Personal AI Call & Message Companion Assistant',
-        start_url: './',
+        start_url: window.location.href,
         scope: './',
         display: 'standalone',
         background_color: '#0B0F19',
@@ -2065,25 +2065,13 @@
         ]
       };
       try {
-        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const dataManifest = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
         const manifestEl = document.getElementById('pwaManifestLink');
-        if (manifestEl) manifestEl.href = manifestUrl;
+        if (manifestEl && window.location.protocol === 'file:') manifestEl.href = dataManifest;
       } catch (e) {}
 
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        const swCode = `
-          self.addEventListener('install', (e) => self.skipWaiting());
-          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (e) {}
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     }
 
@@ -2099,6 +2087,24 @@
       showToast('User Assistant installed on your device!', '🎉');
     });
 
+    function downloadStandaloneAppFile() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'User_Assistant.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('Downloaded User_Assistant.html! Or use Chrome ⋮ → Cast, save, and share → Install page as app.', '⬇️');
+      } catch (err) {
+        showToast('Open browser menu (⋮) → Cast, save, and share → Install page as app', '📲');
+      }
+    }
+
     async function triggerAppInstall() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
@@ -2109,13 +2115,11 @@
         deferredInstallPrompt = null;
         return;
       }
-      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      if (isIos) {
-        showToast('Tap Share (⬆️) at the bottom → "Add to Home Screen" to install!', '📲');
-      } else {
-        showToast('Open browser menu (⋮ / ⋯) → "Install User Assistant" or "Add to Home Screen"', '📲');
-      }
+      downloadStandaloneAppFile();
     }
+
+    window.triggerAppInstall = triggerAppInstall;
+    window.downloadStandaloneAppFile = downloadStandaloneAppFile;
 
     window.addEventListener('DOMContentLoaded', () => {
       setupPwaSupport();
