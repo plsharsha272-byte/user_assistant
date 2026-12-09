@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B0F19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="user_assistant_v_17" />
+  <title>user_assistant_v_17</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #0B0F19;
+      --bg-surface: #131A2B;
+      --bg-surface-2: #1A233A;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --success: #10B981;
+      --danger: #F43F5E;
+      --warning: #F59E0B;
+    }
+
+    body.theme-obsidian {
+      --bg-app: #09090B;
+      --bg-surface: #141418;
+      --bg-surface-2: #1E1E24;
+      --text-primary: #FAFAFA;
+      --text-secondary: #A1A1AA;
+      --accent: #A855F7;
+      --accent-soft: rgba(168, 85, 247, 0.16);
+      --border-subtle: rgba(161, 161, 170, 0.2);
+    }
+
+    body.theme-mint {
+      --bg-app: #F1F5F9;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --accent: #0284C7;
+      --accent-soft: rgba(2, 132, 199, 0.14);
+      --border-subtle: rgba(15, 23, 42, 0.12);
+    }
+
+    body.theme-sunset {
+      --bg-app: #160D18;
+      --bg-surface: #231426;
+      --bg-surface-2: #311B36;
+      --text-primary: #FDF4FF;
+      --text-secondary: #D8B4FE;
+      --accent: #FB7185;
+      --accent-soft: rgba(251, 113, 133, 0.18);
+      --border-subtle: rgba(216, 180, 254, 0.2);
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.25rem;
+    }
+    .surface-sub {
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+    }
+    .accent-btn {
+      background-color: var(--accent);
+      color: #08101E;
+      font-weight: 700;
+      border-radius: 0.9rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .accent-btn:active { transform: scale(0.97); }
+    .pulse-ring {
+      animation: pulseRing 1.6s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .eq-bar {
+      animation: eqBounce 0.7s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes eqBounce {
+      from { height: 6px; }
+      to { height: 22px; }
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400 selection:text-slate-950">
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-2xl shadow-2xl border border-sky-400/40 bg-slate-900/95 text-white text-sm font-medium flex items-center gap-3 backdrop-blur-md">
+    <span id="toastIcon" class="text-lg">🔔</span>
+    <span id="toastText" class="flex-1 leading-snug"></span>
+  </div>
+
+  <!-- Top Live Notification / Alert Banner (Rules #16, #17, #18, #19, #20) -->
+  <div id="liveAlertModal" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 hidden max-w-md w-[94%] surface-card p-4 shadow-2xl border-2 border-sky-400/60 backdrop-blur-xl">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="alertBadgeIcon" class="w-11 h-11 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl font-bold shrink-0">📞</div>
+        <div>
+          <span id="alertTag" class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">INCOMING CALL ALERT</span>
+          <h3 id="alertTitle" class="text-base font-bold mt-1">Incoming Caller</h3>
+          <p id="alertSubtitle" class="text-xs opacity-80 mt-0.5">Waiting before AI picks up...</p>
+        </div>
+      </div>
+      <button onclick="dismissTopAlert()" class="text-xs opacity-60 hover:opacity-100 p-1.5 rounded-lg">✕</button>
+    </div>
+    <div id="alertActionArea" class="mt-3 flex flex-wrap gap-2"></div>
+  </div>
+
+  <!-- Biometric / PIN Security Lock Overlay -->
+  <div id="securityLockModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="surface-card max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-3xl mb-3">🛡️</div>
+      <h2 class="text-xl font-extrabold">Privacy & Call Vault Locked</h2>
+      <p class="text-xs opacity-75 mt-1">Unlock using Fingerprint Sensor, Face Lock, or your 4-digit PIN.</p>
+
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button id="fpUnlockBtn" onclick="unlockWithBiometric('Fingerprint')" class="surface-sub p-3.5 hover:border-sky-400 transition flex flex-col items-center gap-1.5">
+          <span class="text-2xl">👆</span>
+          <span class="text-xs font-bold">Fingerprint</span>
+        </button>
+        <button id="faceUnlockBtn" onclick="unlockWithBiometric('Face Lock')" class="surface-sub p-3.5 hover:border-sky-400 transition flex flex-col items-center gap-1.5">
+          <span class="text-2xl">😊</span>
+          <span class="text-xs font-bold">Face Lock</span>
+        </button>
+      </div>
+
+      <div class="mt-4">
+        <input id="pinUnlockInput" type="password" maxlength="4" inputmode="numeric" placeholder="Enter 4-digit PIN (Default: 1234)" class="w-full text-center tracking-[0.5em] font-bold text-base px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+        <button onclick="unlockWithPin()" class="accent-btn w-full py-3 mt-2.5 text-sm">Unlock with PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="max-w-lg mx-auto min-h-screen flex flex-col pb-24">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 px-4 py-3 backdrop-blur-xl border-b" style="background-color: rgba(11,15,25,0.82); border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg font-extrabold shadow-lg" style="background: var(--accent-soft); color: var(--accent);">
+            🤖
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 id="headerAssistantName" class="text-base font-extrabold tracking-tight">User Assistant</h1>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            </div>
+            <p id="headerModeSub" class="text-[11px] opacity-75">Duplicate Reader • Non-Default Companion</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="requestHeaderLangEdit()" id="headerLangPill" class="px-2.5 py-1.5 rounded-xl text-xs font-bold surface-sub flex items-center gap-1" title="Locked default language">
+            <span>🔒</span>
+            <span id="headerLangLabel">1. English</span>
+          </button>
+          <button onclick="lockAppNow()" class="p-2 rounded-xl surface-sub text-xs" title="Lock App">🛡️</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB 1: HOME (CONTACTS & CALL HISTORY + QUICK SIMULATOR) -->
+    <main id="tab-home" class="px-4 mt-4 space-y-4">
+
+      <!-- Compact Live Simulator Strip -->
+      <div class="surface-card p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">⚡ Test Live Calls & Alerts</span>
+          <span id="waitDelayBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300">AI Delay: 5s</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <button onclick="simulateIncomingCall('unknown')" class="surface-sub p-2 hover:border-sky-400 transition">
+            <div class="text-base">📞</div>
+            <div class="text-[10px] font-bold mt-0.5">Unknown</div>
+          </button>
+          <button onclick="simulateIncomingCall('family')" class="surface-sub p-2 hover:border-emerald-400 transition">
+            <div class="text-base">👨‍👩‍👧‍👦</div>
+            <div class="text-[10px] font-bold mt-0.5">Family</div>
+          </button>
+          <button onclick="simulateIncomingCall('delivery')" class="surface-sub p-2 hover:border-amber-400 transition">
+            <div class="text-base">📦</div>
+            <div class="text-[10px] font-bold mt-0.5">Delivery</div>
+          </button>
+          <button onclick="simulateIncomingCall('app_support')" class="surface-sub p-2 hover:border-purple-400 transition">
+            <div class="text-base">🛒</div>
+            <div class="text-[10px] font-bold mt-0.5">Amazon</div>
+          </button>
+          <button onclick="simulateIncomingCall('bank')" class="surface-sub p-2 hover:border-rose-400 transition">
+            <div class="text-base">🏦</div>
+            <div class="text-[10px] font-bold mt-0.5">Bank Call</div>
+          </button>
+          <button onclick="simulateIncomingCall('scam_otp')" class="surface-sub p-2 hover:border-rose-500 transition">
+            <div class="text-base">🚨</div>
+            <div class="text-[10px] font-bold mt-0.5">OTP Scam</div>
+          </button>
+          <button onclick="simulateBankOtpSms()" class="surface-sub p-2 hover:border-emerald-400 transition">
+            <div class="text-base">🔐</div>
+            <div class="text-[10px] font-bold mt-0.5">Bank OTP</div>
+          </button>
+          <button onclick="simulateCallbackSms()" class="surface-sub p-2 hover:border-sky-400 transition">
+            <div class="text-base">⏰</div>
+            <div class="text-[10px] font-bold mt-0.5">Call Me</div>
+          </button>
+        </div>
+        <button onclick="simulateRepeatedEmergencyCall()" class="w-full mt-2 py-1.5 px-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-bold flex items-center justify-center gap-1.5">
+          <span>🆘</span>
+          <span>Test Emergency Override (2nd Call in 2 Mins)</span>
+        </button>
+      </div>
+
+      <!-- Contacts Section on Home -->
+      <div class="surface-card p-4">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h2 class="text-sm font-extrabold">📇 Contacts</h2>
+          <input id="homeContactSearch" type="text" oninput="renderHomeContacts()" placeholder="Search name or number..." class="w-44 px-2.5 py-1 rounded-lg text-xs bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+        </div>
+        <div id="homeContactsContainer" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Call History Section on Home -->
+      <div class="surface-card p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-extrabold">🕒 Call History</h2>
+          <button onclick="clearCallLogs()" class="text-[11px] opacity-65 hover:opacity-100">Clear</button>
+        </div>
+        <div id="callLogsContainer" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Active Callback Reminders on Home -->
+      <div class="surface-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-extrabold">⏰ Callback Reminders</h2>
+          <span id="alarmCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold">0 Active</span>
+        </div>
+        <div id="alarmsListContainer" class="space-y-2 text-xs">
+          <p class="opacity-65 py-1">No active callback alarms.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: LIVE CALL (CALLER NAME & NUMBER + AI CHAT & CALLER CHAT) -->
+    <main id="tab-call" class="px-4 mt-4 space-y-4 hidden">
+      <div class="surface-card p-4">
+        <!-- Caller Name & Number Card -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="liveCallAvatar" class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-2xl font-bold pulse-ring">
+              📞
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="liveCallerName" class="text-base font-extrabold">No Active Call</h2>
+                <span id="liveCallBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 font-bold">IDLE</span>
+              </div>
+              <p id="liveCallerNumber" class="text-xs font-mono text-sky-300 mt-0.5">+91 ••••• •••••</p>
+            </div>
+          </div>
+          <span id="liveCallTimer" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg surface-sub">00:00</span>
+        </div>
+
+        <!-- Rule #21: Live Audio Listen-In + Instant User Interrupt Bar -->
+        <div id="liveListenBar" class="mt-4 surface-sub p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <button id="toggleListenBtn" onclick="toggleLiveListen()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-bold flex items-center gap-1.5">
+              <span>🎧</span>
+              <span id="listenStatusText">Listen Live: ON</span>
+            </button>
+            <div id="audioEqualizer" class="flex items-end gap-1 h-5">
+              <span class="eq-bar w-1 bg-sky-400 rounded-full"></span>
+              <span class="eq-bar w-1 bg-emerald-400 rounded-full"></span>
+              <span class="eq-bar w-1 bg-sky-400 rounded-full"></span>
+              <span class="eq-bar w-1 bg-purple-400 rounded-full"></span>
+            </div>
+          </div>
+
+          <button id="interruptCallBtn" onclick="userInterruptTakeOver()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold shadow-lg">
+            ⚡ Interrupt & Speak Now
+          </button>
+        </div>
+
+        <!-- Rule #21 Manual Type-Only Lock Banner -->
+        <div id="manualTypeOnlyBanner" class="hidden mt-3 px-3 py-2 rounded-xl bg-purple-500/20 border border-purple-400/50 text-purple-200 text-xs font-bold flex items-center justify-between">
+          <span>🔒 Manual Type-Only Mode Active — AI Auto-Reply Locked</span>
+          <span class="text-[10px] opacity-80">AI speaks only your text</span>
+        </div>
+
+        <!-- AI Chat & Caller Chat Header -->
+        <div class="mt-3 flex items-center justify-between text-[11px] font-bold px-1">
+          <span class="text-amber-300">👤 Caller Chat (Left)</span>
+          <span class="text-sky-300">🤖 AI Chat (Right)</span>
+        </div>
+
+        <!-- Live Two-Way Conversation Transcript (Caller Chat + AI Chat) -->
+        <div id="liveTranscriptBox" class="mt-1.5 h-64 overflow-y-auto space-y-2.5 p-3 rounded-2xl bg-slate-950/60 border border-slate-800">
+          <div class="text-center text-xs opacity-60 py-10">
+            Caller Chat & AI Chat messages will appear here live during a call.
+          </div>
+        </div>
+
+        <!-- Rule #5 & #21: Type-to-Speak Relay Input -->
+        <div class="mt-3">
+          <label class="text-[11px] font-semibold opacity-75 block mb-1">
+            Type message for AI to speak to caller (locks AI into manual-only mode for this call):
+          </label>
+          <div class="flex gap-2">
+            <input id="typeToSpeakInput" type="text" placeholder="Type exact words for AI to speak..." onkeydown="if(event.key==='Enter') sendTypedRelayToCall()" class="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-slate-900/90 border border-slate-700 focus:outline-none focus:border-sky-400" />
+            <button onclick="sendTypedRelayToCall()" class="accent-btn px-4 py-2.5 text-xs">Speak 🗣️</button>
+          </div>
+        </div>
+
+        <!-- Call Controls & Voice Commands (Rules #3, #10) -->
+        <div class="mt-4 grid grid-cols-3 gap-2">
+          <button onclick="userPickUpCall()" class="py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">📞 Pick Call</button>
+          <button onclick="triggerVoiceCommandSim()" class="py-2.5 rounded-xl surface-sub text-xs font-bold">🎙️ Voice Cmd</button>
+          <button onclick="endActiveCall()" class="py-2.5 rounded-xl bg-rose-500 text-white text-xs font-extrabold">📵 Cut Call</button>
+        </div>
+
+        <!-- Rule #6: Consent-Based Post-Call / Busy SMS Approval -->
+        <div id="smsConsentCard" class="hidden mt-3 surface-sub p-3 border-emerald-400/40">
+          <div class="text-xs font-bold text-emerald-300">📩 Send Automated Follow-up SMS via Main Messages App?</div>
+          <p id="smsConsentPreview" class="text-xs opacity-80 mt-1">"I am currently busy. Will call you back shortly."</p>
+          <div class="mt-2.5 flex gap-2">
+            <button onclick="approveAndSendSms()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">OK • Send SMS</button>
+            <button onclick="openSmsTemplatePicker()" class="px-3.5 py-1.5 rounded-xl surface-card text-xs font-bold">Select Template</button>
+            <button onclick="dismissSmsConsent()" class="px-3.5 py-1.5 rounded-xl text-xs opacity-70">Skip</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 3: FAMILY (ONLY FAMILY CONTACTS, FAMILY MESSAGES & FAMILY CALL HISTORY) -->
+    <main id="tab-family" class="px-4 mt-4 space-y-4 hidden">
+      <!-- Family Contacts (Up to 10 VIP Contacts) -->
+      <div class="surface-card p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold">👨‍👩‍👧‍👦 Family Contacts</h2>
+            <p class="text-xs opacity-75 mt-0.5">VIP priority ring; cutting a call sends automatic busy reply.</p>
+          </div>
+          <span id="familySlotCounter" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-sky-500/20 text-sky-300">3 / 10</span>
+        </div>
+
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="familyNameInput" type="text" placeholder="Member Name (e.g. Amma)" class="px-3 py-2 rounded-xl text-xs bg-slate-900/80 border border-slate-700" />
+          <input id="familyPhoneInput" type="tel" placeholder="Phone Number" class="px-3 py-2 rounded-xl text-xs bg-slate-900/80 border border-slate-700" />
+          <button onclick="addFamilyMember()" class="accent-btn py-2 px-3 text-xs">+ Add VIP</button>
+        </div>
+
+        <div id="familyListContainer" class="mt-3 space-y-2"></div>
+      </div>
+
+      <!-- Family Messages Only -->
+      <div class="surface-card p-4">
+        <h2 class="text-sm font-extrabold mb-2">💬 Family Messages</h2>
+        <div id="familyMessagesContainer" class="space-y-2 text-xs max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Family Call History Only -->
+      <div class="surface-card p-4">
+        <h2 class="text-sm font-extrabold mb-2">🕒 Family Call History</h2>
+        <div id="familyCallHistoryContainer" class="space-y-2 text-xs max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+    </main>
+
+    <!-- TAB 4: MESSAGES (DUPLICATE READER + REPLY VIA MAIN SYSTEM MESSAGES APP) -->
+    <main id="tab-messages" class="px-4 mt-4 space-y-4 hidden">
+      <div class="surface-card p-4">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h2 class="text-base font-extrabold">💬 Messages</h2>
+            <p class="text-[11px] opacity-75">Duplicate reader • Replies send from your main SMS app</p>
+          </div>
+          <span id="unreadMsgBadge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-500/20 text-sky-300">5 Messages</span>
+        </div>
+
+        <input id="msgSearchInput" type="text" oninput="renderAllMessages()" placeholder="Search messages, OTPs, senders..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+
+        <div class="flex gap-1.5 mt-2.5 overflow-x-auto pb-1 text-[11px] font-bold">
+          <button id="msgFilter_all" onclick="setMessageFilter('all')" class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/50 shrink-0">All</button>
+          <button id="msgFilter_personal" onclick="setMessageFilter('personal')" class="px-3 py-1 rounded-full surface-sub shrink-0">Personal</button>
+          <button id="msgFilter_bank" onclick="setMessageFilter('bank')" class="px-3 py-1 rounded-full surface-sub shrink-0">Bank & OTP</button>
+          <button id="msgFilter_delivery" onclick="setMessageFilter('delivery')" class="px-3 py-1 rounded-full surface-sub shrink-0">Delivery</button>
+        </div>
+
+        <div id="messagesInboxContainer" class="mt-3 space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Direct Reply Box (Hands off to Main System Messages App) -->
+      <div class="surface-card p-4 border-sky-400/40">
+        <div class="flex items-center justify-between mb-1">
+          <span id="replyTargetLabel" class="text-xs font-extrabold text-sky-300">Reply to: Kiran (+91 99887 76655)</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Main SMS App</span>
+        </div>
+        <p id="activeMsgThreadPreview" class="text-[11px] opacity-75 italic mb-2.5">"Free ayyaka call cheyyi"</p>
+        <div class="flex gap-2">
+          <input id="smsAppReplyInput" type="text" placeholder="Type reply to send via main Messages app..." onkeydown="if(event.key==='Enter') sendReplyViaSystemMessagesApp()" class="flex-1 px-3 py-2.5 rounded-xl text-xs bg-slate-900/90 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          <button onclick="sendReplyViaSystemMessagesApp()" class="accent-btn px-4 py-2.5 text-xs">Send 📤</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 5: SETTINGS (PROFILE BUTTON, ALL VOICES 1-25, SETUP, LANGUAGE LOCK, TIMER, THEMES & SECURITY) -->
+    <main id="tab-settings" class="px-4 mt-4 space-y-4 hidden">
+
+      <!-- Profile Button Card (Opens Dedicated User Information Page) -->
+      <button type="button" onclick="openProfilePage()" class="w-full surface-card p-4 border-sky-400/50 hover:border-sky-400 transition flex items-center justify-between text-left">
+        <div class="flex items-center gap-3">
+          <div id="profileAvatarBadge" class="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-lg font-extrabold shrink-0">
+            L
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-extrabold">👤 Profile</h2>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold">User Info</span>
+            </div>
+            <p id="profileSummarySub" class="text-[11px] opacity-75 mt-0.5">Lalith • +91 98480 55443</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-sky-400 text-xs font-extrabold">
+          <span>Open</span>
+          <span class="text-base">→</span>
+        </div>
+      </button>
+
+      <!-- Assistant Name & Companion Permissions Setup -->
+      <div class="surface-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-extrabold">🤖 Assistant Identity & Permissions</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Non-Default Companion</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="assistantNameInput" type="text" value="User Assistant" class="flex-1 px-3 py-2 rounded-xl text-sm bg-slate-900/70 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          <button onclick="saveAssistantName()" class="accent-btn px-3.5 py-2 text-xs">Save Name</button>
+        </div>
+
+        <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+          <label class="surface-sub p-2.5 flex items-center justify-between cursor-pointer">
+            <span>🎙️ Mic & Audio</span>
+            <input type="checkbox" checked onchange="togglePermission('mic', this.checked)" class="accent-sky-400 w-4 h-4">
+          </label>
+          <label class="surface-sub p-2.5 flex items-center justify-between cursor-pointer">
+            <span>👥 Contacts Read</span>
+            <input type="checkbox" checked onchange="togglePermission('contacts', this.checked)" class="accent-sky-400 w-4 h-4">
+          </label>
+          <label class="surface-sub p-2.5 flex items-center justify-between cursor-pointer">
+            <span>📩 Duplicate SMS Alert</span>
+            <input type="checkbox" checked onchange="togglePermission('smsDuplicate', this.checked)" class="accent-sky-400 w-4 h-4">
+          </label>
+          <label class="surface-sub p-2.5 flex items-center justify-between cursor-pointer">
+            <span>👆😊 Biometric Lock</span>
+            <input type="checkbox" checked onchange="togglePermission('biometric', this.checked)" class="accent-sky-400 w-4 h-4">
+          </label>
+        </div>
+      </div>
+
+      <!-- Language Selector with Mandatory Edit Button -->
+      <div id="settingsLanguageCard" class="surface-card p-4 transition-all duration-300">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-extrabold">🌐 Default Language</h2>
+            <p class="text-[11px] opacity-75">Locked after selection. Press Edit to unlock & change.</p>
+          </div>
+          <button id="settingsLangEditBtn" onclick="unlockSettingsLanguageEdit()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-extrabold transition-transform">
+            ✏️ Edit
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-2">
+          <button id="settingsLang_en" onclick="setLanguageFromSettings('en')" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-400 bg-sky-500/20 text-sky-300">1. English</button>
+          <button id="settingsLang_te" onclick="setLanguageFromSettings('te')" class="py-2.5 px-2 rounded-xl text-xs font-bold surface-sub">2. తెలుగు</button>
+          <button id="settingsLang_hi" onclick="setLanguageFromSettings('hi')" class="py-2.5 px-2 rounded-xl text-xs font-bold surface-sub">3. हिन्दी</button>
+        </div>
+        <p id="settingsLangLockNote" class="text-[11px] text-emerald-400 font-semibold mt-2">🔒 Default language is locked. Tap "Edit" above to change.</p>
+      </div>
+
+      <!-- Merged Voices Section (Voices 1-24 Female/Male + Voice 25 Personal Voice Clone) -->
+      <div class="surface-card p-4 border-sky-400/40">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-extrabold">🎙️ AI Voices & Voice Cloning (Voice 1 – 25)</h2>
+            <p class="text-[11px] opacity-75">24 distinct Female & Male voices + Voice 25 personal voice clone.</p>
+          </div>
+          <span id="activeVoiceBadge" class="text-xs font-bold text-sky-400">Active: Voice 1</span>
+        </div>
+
+        <!-- Voice 25 Personal Clone Bar -->
+        <div class="surface-sub p-3 mb-3 border-amber-400/40">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">Voice 25 • Imitate My Own Voice</span>
+            <button onclick="previewAiVoice(25)" class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 font-bold">▶️ Test</button>
+          </div>
+          <div class="mt-2 flex gap-2">
+            <button id="recordCloneBtn" onclick="toggleVoiceCloneRecording()" class="px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1">
+              <span>⏺️</span>
+              <span id="recordCloneLabel">Record My Voice</span>
+            </button>
+            <button onclick="selectAiVoice(25)" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-bold">Use Voice 25</button>
+          </div>
+          <p id="cloneStatusText" class="text-[11px] text-emerald-400 mt-1.5 font-medium">Ready to record your voice sample for Voice 25.</p>
+        </div>
+
+        <!-- Voices 1 to 25 Grid -->
+        <div id="voicesGridContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Rule #18: User-Customizable AI Wait Timer -->
+      <div class="surface-card p-4">
+        <h2 class="text-sm font-extrabold">⏱️ AI Pickup Wait Delay (Rule #18)</h2>
+        <p class="text-xs opacity-75 mt-0.5">Instant alert arrives first; AI picks up only if you don't answer within this time.</p>
+
+        <div class="grid grid-cols-5 gap-1.5 mt-3">
+          <button onclick="setPickupDelay(3)" class="delay-preset py-2 rounded-xl text-xs font-bold surface-sub" data-sec="3">3s</button>
+          <button onclick="setPickupDelay(5)" class="delay-preset py-2 rounded-xl text-xs font-bold border border-sky-400 bg-sky-500/20 text-sky-300" data-sec="5">5s</button>
+          <button onclick="setPickupDelay(8)" class="delay-preset py-2 rounded-xl text-xs font-bold surface-sub" data-sec="8">8s</button>
+          <button onclick="setPickupDelay(10)" class="delay-preset py-2 rounded-xl text-xs font-bold surface-sub" data-sec="10">10s</button>
+          <button onclick="setPickupDelay(15)" class="delay-preset py-2 rounded-xl text-xs font-bold surface-sub" data-sec="15">15s</button>
+        </div>
+
+        <div class="mt-2.5 flex gap-2">
+          <input id="customDelayInput" type="number" min="2" max="60" placeholder="Custom seconds (2–60s)" class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-900/80 border border-slate-700" />
+          <button onclick="applyCustomDelay()" class="accent-btn px-3.5 py-2 text-xs">Set Timer</button>
+        </div>
+      </div>
+
+      <!-- Rule #11: High-Contrast Visual Themes -->
+      <div class="surface-card p-4">
+        <h2 class="text-sm font-extrabold mb-2.5">🎨 High-Contrast Themes</h2>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <button onclick="setAppTheme('aurora')" class="p-3 rounded-xl bg-[#0B0F19] text-sky-300 border border-sky-400/50 text-left">🌌 Midnight Aurora</button>
+          <button onclick="setAppTheme('obsidian')" class="p-3 rounded-xl bg-[#09090B] text-purple-300 border border-purple-400/50 text-left">🖤 Royal Obsidian</button>
+          <button onclick="setAppTheme('mint')" class="p-3 rounded-xl bg-slate-100 text-slate-900 border border-sky-600/40 text-left">☀️ Daylight Mint</button>
+          <button onclick="setAppTheme('sunset')" class="p-3 rounded-xl bg-[#160D18] text-rose-300 border border-rose-400/50 text-left">🌅 Sunset Velvet</button>
+        </div>
+      </div>
+
+      <!-- Security Vault Controls (Fingerprint, Face Lock & PIN) -->
+      <div class="surface-card p-4">
+        <h2 class="text-sm font-extrabold mb-2">🛡️ Biometric & PIN Protection</h2>
+        <div class="space-y-2 text-xs">
+          <label class="surface-sub p-3 flex items-center justify-between cursor-pointer">
+            <span>👆 Fingerprint Sensor Unlock</span>
+            <input type="checkbox" checked onchange="appState.fingerprintEnabled = this.checked" class="accent-sky-400 w-4 h-4">
+          </label>
+          <label class="surface-sub p-3 flex items-center justify-between cursor-pointer">
+            <span>😊 Face Lock Unlock</span>
+            <input type="checkbox" checked onchange="appState.faceLockEnabled = this.checked" class="accent-sky-400 w-4 h-4">
+          </label>
+          <div class="flex gap-2 pt-1">
+            <input id="newPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="New 4-digit PIN" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700" />
+            <button onclick="updateSecurityPin()" class="accent-btn px-3.5 py-2">Save PIN</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- DEDICATED USER INFORMATION PAGE (OPENED FROM SETTINGS -> PROFILE BUTTON) -->
+    <main id="tab-profile" class="px-4 mt-4 space-y-4 hidden">
+      <div class="flex items-center justify-between">
+        <button onclick="switchTab('settings')" class="px-3.5 py-2 rounded-xl surface-sub text-xs font-extrabold flex items-center gap-1.5 hover:border-sky-400 transition">
+          <span>←</span>
+          <span>Back to Settings</span>
+        </button>
+        <span id="profileSavedBadge" class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Saved</span>
+      </div>
+
+      <div class="surface-card p-4 border-sky-400/40">
+        <div class="flex items-center gap-3 mb-4 pb-3 border-b" style="border-color: var(--border-subtle);">
+          <div id="profilePageAvatar" class="w-14 h-14 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-2xl font-extrabold shrink-0">
+            L
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold">👤 User Information</h2>
+            <p class="text-xs opacity-75 mt-0.5">All personal details stored here personalize your AI assistant.</p>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">Full Name</label>
+            <input id="profileNameInput" type="text" placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">Primary Phone Number</label>
+            <input id="profilePhoneInput" type="tel" placeholder="+91 98480 00000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">Email Address</label>
+            <input id="profileEmailInput" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">City / Location</label>
+            <input id="profileCityInput" type="text" placeholder="e.g., Andhra Pradesh, India" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">Profession / Work Info</label>
+            <input id="profileRoleInput" type="text" placeholder="e.g., Software Developer / Student" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">Emergency Backup Contact</label>
+            <input id="profileEmergencyInput" type="text" placeholder="Name & Phone" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold opacity-75 mb-1">Personal Note / Availability Context for AI</label>
+            <textarea id="profileNotesInput" rows="3" placeholder="e.g., Usually in classes/meetings 10 AM - 4 PM. Never share OTP or address." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-sky-400"></textarea>
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button onclick="saveUserProfile()" class="accent-btn flex-1 py-3 text-xs">💾 Save User Information</button>
+            <button onclick="resetUserProfile()" class="px-4 py-3 rounded-xl surface-sub text-xs font-bold opacity-80 hover:opacity-100">Reset</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation Bar (5 Clean Sections: Home, Live Call, Family, Messages, Settings) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-lg w-full z-30 border-t px-2 py-2 backdrop-blur-xl" style="background-color: rgba(11,15,25,0.92); border-color: var(--border-subtle);">
+      <div class="grid grid-cols-5 gap-1 text-center">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn py-1.5 rounded-xl text-sky-400 bg-sky-500/15 flex flex-col items-center">
+          <span class="text-base">🏠</span>
+          <span class="text-[10px] font-bold mt-0.5">Home</span>
+        </button>
+        <button onclick="switchTab('call')" id="nav-call" class="nav-btn py-1.5 rounded-xl opacity-75 flex flex-col items-center">
+          <span class="text-base">📞</span>
+          <span class="text-[10px] font-bold mt-0.5">Live Call</span>
+        </button>
+        <button onclick="switchTab('family')" id="nav-family" class="nav-btn py-1.5 rounded-xl opacity-75 flex flex-col items-center">
+          <span class="text-base">👨‍👩‍👧‍👦</span>
+          <span class="text-[10px] font-bold mt-0.5">Family</span>
+        </button>
+        <button onclick="switchTab('messages')" id="nav-messages" class="nav-btn py-1.5 rounded-xl opacity-75 flex flex-col items-center">
+          <span class="text-base">💬</span>
+          <span class="text-[10px] font-bold mt-0.5">Messages</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn py-1.5 rounded-xl opacity-75 flex flex-col items-center">
+          <span class="text-base">⚙️</span>
+          <span class="text-[10px] font-bold mt-0.5">Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CORE STATE & SECURITY CONFIGURATION
+    // =========================================================================
+    const appState = {
+      assistantName: 'User Assistant',
+      userProfile: {
+        fullName: 'Lalith',
+        phone: '+91 98480 55443',
+        email: 'lalith@example.com',
+        city: 'Andhra Pradesh, India',
+        role: 'App Creator',
+        emergencyContact: 'Amma (+91 98480 11111)',
+        notes: 'Currently busy; take message or schedule callback.'
+      },
+      language: 'en', // Ordered: 1. en, 2. te, 3. hi
+      languageLocked: true,
+      onboardingLangUnlocked: false,
+      settingsLangUnlocked: false,
+      pickupDelaySec: 5,
+      selectedVoiceId: 1,
+      clonedVoiceProfile: { pitch: 1.04, rate: 0.98, recorded: false },
+      pinCode: '1234',
+      fingerprintEnabled: true,
+      faceLockEnabled: true,
+      listenLive: true,
+      manualTypeOnlyLocked: false,
+      activeCall: null,
+      callInterval: null,
+      pickupCountdown: null,
+      callSeconds: 0,
+      recentCallerTimestamps: {},
+      alarms: [],
+      familyMembers: [
+        { id: 1, name: 'Amma', phone: '+91 98480 11111' },
+        { id: 2, name: 'Nanna', phone: '+91 98480 22222' },
+        { id: 3, name: 'Sister', phone: '+91 98480 33333' }
+      ],
+      contacts: [
+        { id: 101, name: 'Amma', phone: '+91 98480 11111', tag: 'Family VIP' },
+        { id: 102, name: 'Nanna', phone: '+91 98480 22222', tag: 'Family VIP' },
+        { id: 103, name: 'Sister', phone: '+91 98480 33333', tag: 'Family VIP' },
+        { id: 104, name: 'Kiran', phone: '+91 99887 76655', tag: 'Friend' },
+        { id: 105, name: 'Rahul Sharma', phone: '+91 98765 43210', tag: 'Work' },
+        { id: 106, name: 'Amazon Support', phone: '1800-3000-9009', tag: 'Support' }
+      ],
+      callHistory: [
+        { id: 201, caller: 'Amma', phone: '+91 98480 11111', isFamily: true, status: 'VIP Answered', summary: 'Asked when you will reach home for dinner.', time: '11:40 AM' },
+        { id: 202, caller: 'Delivery Executive', phone: '+91 91234 56789', isFamily: false, status: 'Handled by AI', summary: 'Parcel arrived at main gate; user notified.', time: '10:15 AM' },
+        { id: 203, caller: 'Nanna', phone: '+91 98480 22222', isFamily: true, status: 'Cut • Busy SMS Sent', summary: 'Auto-sent: "In a meeting, will call you right back!"', time: 'Yesterday' }
+      ],
+      messagesList: [
+        { id: 301, sender: 'Kiran', phone: '+91 99887 76655', category: 'personal', isFamily: false, text: 'Free ayyaka call cheyyi', time: '12:10 PM', hasCallbackIntent: true },
+        { id: 302, sender: 'HDFC Bank', phone: 'VM-HDFCBK', category: 'bank', isFamily: false, text: '482910 is your OTP for online transaction at Amazon. Do not share with anyone.', time: '11:55 AM', otp: '482910' },
+        { id: 303, sender: 'Amma', phone: '+91 98480 11111', category: 'personal', isFamily: true, text: 'Lunch time ki intiki vasthava? Call cheyyi.', time: '11:30 AM', hasCallbackIntent: true },
+        { id: 304, sender: 'Delhivery', phone: 'AX-DLHIVR', category: 'delivery', isFamily: false, text: 'Your package is out for delivery today. Delivery agent will call on arrival.', time: '09:45 AM' },
+        { id: 305, sender: 'Nanna', phone: '+91 98480 22222', category: 'personal', isFamily: true, text: 'Evening bank work undi, 5 PM ki call cheyyi.', time: 'Yesterday', hasCallbackIntent: true }
+      ],
+      messageFilter: 'all',
+      activeReplyTarget: { sender: 'Kiran', phone: '+91 99887 76655', text: 'Free ayyaka call cheyyi' },
+      permissions: { mic: true, contacts: true, smsDuplicate: true, biometric: true }
+    };
+
+    const LANG_LABELS = {
+      en: '1. English',
+      te: '2. తెలుగు',
+      hi: '3. हिन्दी'
+    };
+
+    const aiVoicesList = Array.from({ length: 25 }, (_, i) => {
+      const id = i + 1;
+      if (id === 25) {
+        return { id: 25, label: 'Voice 25', tag: 'My Cloned Voice', pitch: 1.04, rate: 0.98, gender: 'custom', baseFreq: 165, formant: 520 };
+      }
+      const isFemale = id % 2 === 1;
+      const femaleStyles = [
+        { tag: 'Female • Soft Soprano', pitch: 1.38, rate: 0.96, baseFreq: 245, formant: 780 },
+        { tag: 'Female • Bright Clear', pitch: 1.28, rate: 1.04, baseFreq: 225, formant: 720 },
+        { tag: 'Female • Warm Alto', pitch: 1.12, rate: 0.92, baseFreq: 195, formant: 640 },
+        { tag: 'Female • Crisp Studio', pitch: 1.34, rate: 1.08, baseFreq: 238, formant: 750 },
+        { tag: 'Female • Gentle Calm', pitch: 1.18, rate: 0.88, baseFreq: 208, formant: 670 },
+        { tag: 'Female • Energetic', pitch: 1.44, rate: 1.12, baseFreq: 258, formant: 810 }
+      ];
+      const maleStyles = [
+        { tag: 'Male • Deep Baritone', pitch: 0.68, rate: 0.90, baseFreq: 102, formant: 380 },
+        { tag: 'Male • Warm Tenor', pitch: 0.88, rate: 1.02, baseFreq: 138, formant: 460 },
+        { tag: 'Male • Rich Bass', pitch: 0.62, rate: 0.86, baseFreq: 92, formant: 350 },
+        { tag: 'Male • Crisp Anchor', pitch: 0.82, rate: 1.06, baseFreq: 128, formant: 435 },
+        { tag: 'Male • Calm Narrator', pitch: 0.75, rate: 0.94, baseFreq: 115, formant: 405 },
+        { tag: 'Male • Youthful Clear', pitch: 0.94, rate: 1.08, baseFreq: 148, formant: 485 }
+      ];
+      const bank = isFemale ? femaleStyles : maleStyles;
+      const variant = bank[Math.floor((id - 1) / 2) % bank.length];
+      return {
+        id,
+        label: `Voice ${id}`,
+        tag: variant.tag,
+        pitch: variant.pitch,
+        rate: variant.rate,
+        gender: isFemale ? 'female' : 'male',
+        baseFreq: variant.baseFreq,
+        formant: variant.formant
+      };
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, icon = '🔔') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3400);
+    }
+
+    // =========================================================================
+    // SPEECH SYNTHESIS ENGINE (SUPPORTS EN, TE, HI + 25 DISTINCT VOICES)
+    // =========================================================================
+    function playVoiceSignatureTone(vProfile) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc1.type = vProfile.gender === 'male' ? 'sawtooth' : 'triangle';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(vProfile.baseFreq, now);
+        osc1.frequency.exponentialRampToValueAtTime(vProfile.baseFreq * 1.14, now + 0.16);
+        osc1.frequency.exponentialRampToValueAtTime(vProfile.baseFreq * 0.94, now + 0.34);
+        osc2.frequency.setValueAtTime(vProfile.baseFreq * 2, now);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(vProfile.formant, now);
+        filter.Q.setValueAtTime(2.5, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.38);
+        osc2.stop(now + 0.38);
+      } catch (e) {
+        // Ignore if audio context is blocked
+      }
+    }
+
+    function speakText(text, isCaller = false) {
+      if (!appState.listenLive && !isCaller) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const vProfile = aiVoicesList.find(v => v.id === appState.selectedVoiceId) || aiVoicesList[0];
+
+        const langCodeMap = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN' };
+        utter.lang = langCodeMap[appState.language] || 'en-IN';
+
+        if (isCaller) {
+          utter.pitch = 0.88;
+          utter.rate = 1.02;
+        } else if (vProfile.id === 25) {
+          utter.pitch = appState.clonedVoiceProfile.pitch;
+          utter.rate = appState.clonedVoiceProfile.rate;
+        } else {
+          utter.pitch = vProfile.pitch;
+          utter.rate = vProfile.rate;
+        }
+
+        const langVoices = voices.filter(v => v.lang.toLowerCase().startsWith(appState.language));
+        const pool = langVoices.length ? langVoices : voices;
+        if (pool.length) {
+          const femaleHints = /female|woman|zira|hazel|susan|heera|kalpana|priya|lekha|veena|neerja|swara|shruti|samantha|victoria|google/i;
+          const maleHints = /male|man|david|mark|george|ravi|hemant|prabhat|madhur|rishabh|daniel|alex|arthur/i;
+          let picked = null;
+          if (!isCaller && vProfile.gender === 'female') {
+            const fList = pool.filter(v => femaleHints.test(v.name));
+            picked = fList.length ? fList[(vProfile.id - 1) % fList.length] : pool[vProfile.id % pool.length];
+          } else if (!isCaller && vProfile.gender === 'male') {
+            const mList = pool.filter(v => maleHints.test(v.name));
+            picked = mList.length ? mList[(vProfile.id - 1) % mList.length] : pool[(vProfile.id + 1) % pool.length];
+          } else {
+            picked = pool[0];
+          }
+          if (picked) utter.voice = picked;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Safe fallback if browser blocks autoplay audio
+      }
+    }
+
+    // =========================================================================
+    // LANGUAGE ORDER & EDIT-REQUIRED LOCK SYSTEM
+    // =========================================================================
+    function setLanguage(lang, force = false) {
+      if (!force && appState.languageLocked && !appState.onboardingLangUnlocked && !appState.settingsLangUnlocked) {
+        showToast('Default language is locked. Press "Edit" first to change it.', '🔒');
+        return;
+      }
+      appState.language = lang;
+      document.getElementById('headerLangLabel').textContent = LANG_LABELS[lang];
+      syncLanguageLockUi();
+    }
+
+    function syncLanguageLockUi() {
+      ['en', 'te', 'hi'].forEach(code => {
+        const stBtn = document.getElementById(`settingsLang_${code}`);
+        const isActive = appState.language === code;
+        if (!stBtn) return;
+        if (isActive) {
+          stBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-400 bg-sky-500/20 text-sky-300';
+        } else {
+          stBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold surface-sub opacity-75';
+        }
+      });
+
+      const stNote = document.getElementById('settingsLangLockNote');
+      const stEditBtn = document.getElementById('settingsLangEditBtn');
+      if (!stNote || !stEditBtn) return;
+
+      if (appState.settingsLangUnlocked) {
+        stNote.textContent = '✏️ Unlocked! Tap a language above to set & auto-lock.';
+        stNote.className = 'text-[11px] text-amber-300 font-semibold mt-2';
+        stEditBtn.textContent = '🔒 Lock';
+      } else {
+        stNote.textContent = `🔒 Default language (${LANG_LABELS[appState.language]}) is locked. Tap "Edit" above to change.`;
+        stNote.className = 'text-[11px] text-emerald-400 font-semibold mt-2';
+        stEditBtn.textContent = '✏️ Edit';
+      }
+    }
+
+    function selectOnboardingLanguage(lang) {
+      if (!appState.onboardingLangUnlocked && appState.languageLocked) {
+        showToast('Press "Edit" button first to change the default language.', '🔒');
+        return;
+      }
+      setLanguage(lang, true);
+      appState.onboardingLangUnlocked = false;
+      appState.languageLocked = true;
+      syncLanguageLockUi();
+      showToast(`Default language set & locked: ${LANG_LABELS[lang]}`, '🔒');
+    }
+
+    function unlockLanguageEdit() {
+      appState.onboardingLangUnlocked = true;
+      syncLanguageLockUi();
+      showToast('Language unlocked! Select your preferred default language.', '✏️');
+    }
+
+    function handleLanguageLockToggle() {
+      appState.languageLocked = true;
+      appState.onboardingLangUnlocked = false;
+      syncLanguageLockUi();
+      showToast(`Confirmed & locked: ${LANG_LABELS[appState.language]}`, '🔒');
+    }
+
+    window.unlockSettingsLanguageEdit = function () {
+      appState.settingsLangUnlocked = !appState.settingsLangUnlocked;
+      if (!appState.settingsLangUnlocked) {
+        appState.languageLocked = true;
+        showToast('Default language locked again.', '🔒');
+      } else {
+        showToast('Language unlocked! Choose 1. English, 2. తెలుగు, or 3. हिन्दी.', '✏️');
+      }
+      syncLanguageLockUi();
+    };
+
+    window.setLanguageFromSettings = function (lang) {
+      if (!appState.settingsLangUnlocked) {
+        showToast('Press "Edit" button first to change the default language.', '🔒');
+        return;
+      }
+      setLanguage(lang, true);
+      appState.settingsLangUnlocked = false;
+      appState.languageLocked = true;
+      syncLanguageLockUi();
+      showToast(`Default language updated & locked to ${LANG_LABELS[lang]}`, '🔒');
+    };
+
+    window.requestHeaderLangEdit = function () {
+      switchTab('settings');
+      const card = document.getElementById('settingsLanguageCard');
+      const editBtn = document.getElementById('settingsLangEditBtn');
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('ring-2', 'ring-amber-400');
+        setTimeout(() => card.classList.remove('ring-2', 'ring-amber-400'), 2200);
+      }
+      if (editBtn) {
+        editBtn.classList.add('scale-110', 'ring-2', 'ring-amber-300');
+        setTimeout(() => editBtn.classList.remove('scale-110', 'ring-2', 'ring-amber-300'), 2200);
+        editBtn.focus();
+      }
+      showToast('Press the highlighted "Edit" button to unlock & change default language.', '✏️');
+    };
+
+    window.unlockLanguageEdit = unlockLanguageEdit;
+    window.handleLanguageLockToggle = handleLanguageLockToggle;
+
+    // =========================================================================
+    // ONBOARDING, NAVIGATION & THEMES
+    // =========================================================================
+    function saveAssistantName() {
+      const val = document.getElementById('assistantNameInput').value.trim();
+      if (!val) return;
+      appState.assistantName = val;
+      document.getElementById('headerAssistantName').textContent = val;
+      showToast(`Assistant name updated to "${val}"`, '✨');
+    }
+
+    function togglePermission(key, checked) {
+      appState.permissions[key] = checked;
+      showToast(`${key.toUpperCase()} permission ${checked ? 'enabled' : 'disabled'}`, '🛡️');
+    }
+
+    function switchTab(tabName) {
+      ['home', 'call', 'family', 'messages', 'settings', 'profile'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
+      });
+      const activeNav = tabName === 'profile' ? 'settings' : tabName;
+      ['home', 'call', 'family', 'messages', 'settings'].forEach(t => {
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (!navBtn) return;
+        if (t === activeNav) {
+          navBtn.className = 'nav-btn py-1.5 rounded-xl text-sky-400 bg-sky-500/15 flex flex-col items-center';
+        } else {
+          navBtn.className = 'nav-btn py-1.5 rounded-xl opacity-75 flex flex-col items-center';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openProfilePage() {
+      renderUserProfileForm();
+      switchTab('profile');
+    }
+
+    function setAppTheme(theme) {
+      document.body.classList.remove('theme-obsidian', 'theme-mint', 'theme-sunset');
+      if (theme !== 'aurora') document.body.classList.add(`theme-${theme}`);
+      showToast(`Theme switched to ${theme.toUpperCase()}`, '🎨');
+    }
+
+    // =========================================================================
+    // RULE #18 TIMER & CALL SIMULATION ENGINE (RULES #2-#21)
+    // =========================================================================
+    function setPickupDelay(sec) {
+      appState.pickupDelaySec = sec;
+      document.getElementById('waitDelayBadge').textContent = `AI Delay: ${sec}s`;
+      document.querySelectorAll('.delay-preset').forEach(btn => {
+        const active = Number(btn.dataset.sec) === sec;
+        btn.className = active
+          ? 'delay-preset py-2 rounded-xl text-xs font-bold border border-sky-400 bg-sky-500/20 text-sky-300'
+          : 'delay-preset py-2 rounded-xl text-xs font-bold surface-sub';
+      });
+      showToast(`AI pickup delay set to ${sec} seconds`, '⏱️');
+    }
+
+    function applyCustomDelay() {
+      const val = parseInt(document.getElementById('customDelayInput').value, 10);
+      if (isNaN(val) || val < 2 || val > 60) {
+        showToast('Enter a valid delay between 2 and 60 seconds.', '⚠️');
+        return;
+      }
+      setPickupDelay(val);
+    }
+
+    function showTopAlert({ icon, tag, title, subtitle, actionsHtml }) {
+      const modal = document.getElementById('liveAlertModal');
+      document.getElementById('alertBadgeIcon').textContent = icon;
+      document.getElementById('alertTag').textContent = tag;
+      document.getElementById('alertTitle').textContent = title;
+      document.getElementById('alertSubtitle').textContent = subtitle;
+      document.getElementById('alertActionArea').innerHTML = actionsHtml;
+      modal.classList.remove('hidden');
+    }
+
+    function dismissTopAlert() {
+      document.getElementById('liveAlertModal').classList.add('hidden');
+    }
+
+    function simulateIncomingCall(type) {
+      clearInterval(appState.pickupCountdown);
+      appState.manualTypeOnlyLocked = false;
+      document.getElementById('manualTypeOnlyBanner').classList.add('hidden');
+
+      const scenarios = {
+        unknown: {
+          name: 'Rahul Sharma',
+          number: '+91 98765 43210',
+          icon: '📞',
+          tag: 'INCOMING CALL • RULE #18 ALERT',
+          callerLine: {
+            en: 'Hello, I am calling regarding your house Wi-Fi installation appointment.',
+            te: 'హలో, మీ ఇంటి Wi-Fi ఇన్‌స్టాలేషన్ అపాయింట్‌మెంట్ గురించి కాల్ చేస్తున్నాను.',
+            hi: 'नमस्ते, मैं आपके घर के वाई-फाई इंस्टॉलेशन अपॉइंटमेंट के बारे में कॉल कर रहा हूँ।'
+          }
+        },
+        family: {
+          name: appState.familyMembers[0]?.name || 'Amma (Family VIP)',
+          number: appState.familyMembers[0]?.phone || '+91 98480 11111',
+          icon: '👨‍👩‍👧‍👦',
+          tag: 'FAMILY VIP PRIORITY • RULE #2',
+          callerLine: {
+            en: 'Where are you right now? Call me when you reach.',
+            te: 'ఇప్పుడు ఎక్కడ ఉన్నావు? ఇంటికి చేరాక కాల్ చెయ్యి.',
+            hi: 'अभी कहाँ हो? घर पहुँचने पर मुझे कॉल करना।'
+          }
+        },
+        delivery: {
+          name: 'Delivery Executive',
+          number: '+91 91234 56789',
+          icon: '📦',
+          tag: 'DELIVERY CALL ALERT • RULE #16',
+          callerLine: {
+            en: 'Sir, I am at your apartment gate with your parcel.',
+            te: 'సార్, మీ పార్సిల్‌తో మీ అపార్ట్‌మెంట్ గేట్ దగ్గర ఉన్నాను.',
+            hi: 'सर, मैं आपका पार्सल लेकर आपके अपार्टमेंट गेट पर खड़ा हूँ।'
+          }
+        },
+        app_support: {
+          name: 'Amazon Customer Support',
+          number: '1800-3000-9009',
+          icon: '🛒',
+          tag: 'EXPECTED APP CALLBACK • RULE #17',
+          callerLine: {
+            en: 'Hello, this is your requested callback from Amazon Support regarding your order.',
+            te: 'హలో, మీ ఆర్డర్ గురించి మీరు అడిగిన అమెజాన్ సపోర్ట్ కాల్‌బ్యాక్ ఇది.',
+            hi: 'नमस्ते, यह आपके ऑर्डर के संबंध में अमेज़न सपोर्ट से आपकी अपेक्षित कॉलबैक है।'
+          }
+        },
+        bank: {
+          name: 'HDFC Bank Official Desk',
+          number: '1800-202-6161',
+          icon: '🏦',
+          tag: 'BANK CALL VERIFICATION • RULE #20',
+          callerLine: {
+            en: 'We are calling from HDFC Bank verification desk regarding a recent card request.',
+            te: 'ఇటీవలి కార్డ్ అభ్యర్థన గురించి HDFC బ్యాంక్ వెరిఫికేషన్ డెస్క్ నుండి కాల్ చేస్తున్నాము.',
+            hi: 'हम हाल के कार्ड अनुरोध के संबंध में एचडीएफसी बैंक वेरिफिकेशन डेस्क से कॉल कर रहे हैं।'
+          }
+        },
+        scam_otp: {
+          name: 'KYC Agent (Suspected Spam)',
+          number: '+91 70001 99887',
+          icon: '🚨',
+          tag: 'OTP & SCAM SHIELD ACTIVE',
+          callerLine: {
+            en: 'Your account will close today. Quickly tell me the 6-digit OTP sent to your phone.',
+            te: 'మీ అకౌంట్ ఈరోజే బ్లాక్ అవుతుంది. మీ ఫోన్‌కు వచ్చిన 6-అంకెల OTP త్వరగా చెప్పండి.',
+            hi: 'आपका खाता आज बंद हो जाएगा। जल्दी से अपने फोन पर आया 6-अंकों का ओटीपी बताएं।'
+          }
+        }
+      };
+
+      const sc = scenarios[type];
+      appState.activeCall = { ...sc, type, handledByAi: false, userSpeaking: false };
+
+      // Rule #20: Official Bank Call asks user: Authentication or Unexpected?
+      if (type === 'bank') {
+        showTopAlert({
+          icon: '🏦',
+          tag: 'BANK CALL • CONFIRMATION REQUIRED',
+          title: `${sc.name} (${sc.number})`,
+          subtitle: 'Is this an authentication call you initiated, or unexpected?',
+          actionsHtml: `
+            <button onclick="confirmBankCallAuth(true)" class="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">✅ My Authentication (Pick)</button>
+            <button onclick="confirmBankCallAuth(false)" class="px-3 py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold">🛡️ Not Me / AI Screen</button>
+          `
+        });
+        return;
+      }
+
+      // Rule #2: Family Group priority ring + cut-call busy auto-reply
+      if (type === 'family') {
+        showTopAlert({
+          icon: '👨‍👩‍👧‍👦',
+          tag: 'FAMILY VIP • DIRECT RING (NO AI DELAY)',
+          title: `${sc.name} is calling!`,
+          subtitle: 'Family Group bypasses AI pickup. Cut call to send automatic busy reply.',
+          actionsHtml: `
+            <button onclick="userPickUpCall()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">📞 Pick Call</button>
+            <button onclick="cutFamilyCallWithBusyReply()" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold">📵 Cut & Send Busy SMS</button>
+          `
+        });
+        return;
+      }
+
+      // Rule #18: Instant notification to user FIRST, countdown before AI picks up
+      let remaining = appState.pickupDelaySec;
+      const updateAlertCountdown = () => {
+        showTopAlert({
+          icon: sc.icon,
+          tag: sc.tag,
+          title: `${sc.name} (${sc.number})`,
+          subtitle: `Ringing you first... AI picks up in ${remaining}s if unanswered.`,
+          actionsHtml: `
+            <button onclick="userPickUpCall()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">📞 Pick Now</button>
+            <button onclick="activateAiCallHandler()" class="px-3.5 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">🤖 Let AI Answer</button>
+            <button onclick="dismissTopAlert()" class="px-3 py-2 rounded-xl surface-sub text-xs font-bold">Ignore</button>
+          `
+        });
+      };
+
+      updateAlertCountdown();
+      appState.pickupCountdown = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(appState.pickupCountdown);
+          activateAiCallHandler();
+        } else {
+          updateAlertCountdown();
+        }
+      }, 1000);
+    }
+
+    function confirmBankCallAuth(isUserAuth) {
+      dismissTopAlert();
+      if (isUserAuth) {
+        showToast('Verified as your authentication call. Connecting you directly!', '✅');
+        userPickUpCall();
+      } else {
+        showToast('Marked unexpected! AI will screen the call & block any OTP/PIN requests.', '🛡️');
+        activateAiCallHandler();
+      }
+    }
+
+    function cutFamilyCallWithBusyReply() {
+      dismissTopAlert();
+      const name = appState.activeCall?.name || 'Family Member';
+      const phone = appState.activeCall?.number || '+91 98480 11111';
+      addCallSummaryLog(name, 'Cut • Busy SMS Sent', 'Auto-sent: "In a meeting, will call you right back!"', phone, true);
+      showToast(`Call cut. Sent priority busy reply to ${name}: "In a meeting, will call you right back!"`, '💬');
+      appState.activeCall = null;
+    }
+
+    function activateAiCallHandler() {
+      clearInterval(appState.pickupCountdown);
+      dismissTopAlert();
+      if (!appState.activeCall) return;
+
+      appState.activeCall.handledByAi = true;
+      appState.activeCall.userSpeaking = false;
+      switchTab('call');
+      startCallTimer();
+
+      document.getElementById('liveCallAvatar').textContent = appState.activeCall.icon;
+      document.getElementById('liveCallerName').textContent = appState.activeCall.name;
+      document.getElementById('liveCallerNumber').textContent = appState.activeCall.number;
+      document.getElementById('liveCallBadge').textContent = 'AI SCREENING';
+      document.getElementById('liveCallBadge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold';
+
+      const transcript = document.getElementById('liveTranscriptBox');
+      transcript.innerHTML = '';
+
+      const greetings = {
+        en: `Hello, I am ${appState.assistantName}, ${appState.userProfile.fullName}'s assistant. How may I help you?`,
+        te: `నమస్కారం, నేను ${appState.userProfile.fullName} గారి అసిస్టెంట్ ${appState.assistantName} మాట్లాడుతున్నాను. చెప్పండి, ఏం సహాయం కావాలి?`,
+        hi: `नमस्ते, मैं ${appState.userProfile.fullName} का असिस्टेंट ${appState.assistantName} बोल रहा हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?`
+      };
+
+      appendChatBubble('ai', greetings[appState.language]);
+      speakText(greetings[appState.language], false);
+
+      setTimeout(() => {
+        if (!appState.activeCall || appState.activeCall.userSpeaking) return;
+        const cMsg = appState.activeCall.callerLine[appState.language] || appState.activeCall.callerLine.en;
+        appendChatBubble('caller', cMsg);
+        speakText(cMsg, true);
+
+        // Rule #21: If user already sent a typed message, AI MUST NOT generate autonomous reply
+        setTimeout(() => {
+          if (!appState.activeCall || appState.activeCall.userSpeaking) return;
+          if (appState.manualTypeOnlyLocked) {
+            appendChatBubble('system', '🔒 Manual Type-Only Mode active: AI is waiting for your typed message.');
+            return;
+          }
+
+          if (appState.activeCall.type === 'scam_otp') {
+            const blockMsg = {
+              en: 'Security Alert: I am not authorized to share any OTP or banking PIN. This call is being disconnected.',
+              te: 'సెక్యూరిటీ అలర్ట్: ఎలాంటి OTP లేదా బ్యాంక్ PIN చెప్పడానికి నాకు అనుమతి లేదు. కాల్ కట్ చేస్తున్నాను.',
+              hi: 'सुरक्षा चेतावनी: मुझे कोई भी ओटीपी या बैंकिंग पिन साझा करने की अनुमति नहीं है। यह कॉल काटी जा रही है।'
+            }[appState.language];
+            appendChatBubble('ai', blockMsg);
+            speakText(blockMsg, false);
+            addCallSummaryLog(appState.activeCall.name, 'OTP Scam Blocked', 'Blocked OTP scam attempt automatically.', appState.activeCall.number, false);
+            return;
+          }
+
+          const followUp = {
+            en: 'I have notified the user immediately. Please hold or leave a brief message.',
+            te: 'నేను వెంటనే యూజర్‌కు సమాచారం అందించాను. దయచేసి లైన్‌లో ఉండండి లేదా మెసేజ్ చెప్పండి.',
+            hi: 'मैंने उपयोगकर्ता को तुरंत सूचित कर दिया है। कृपया प्रतीक्षा करें या संदेश दें।'
+          }[appState.language];
+
+          appendChatBubble('ai', followUp);
+          speakText(followUp, false);
+          document.getElementById('smsConsentCard').classList.remove('hidden');
+        }, 1800);
+      }, 1500);
+    }
+
+    // =========================================================================
+    // RULE #21: LIVE LISTEN-IN, INSTANT INTERRUPT & MANUAL TYPE-ONLY MODE
+    // =========================================================================
+    function toggleLiveListen() {
+      appState.listenLive = !appState.listenLive;
+      const textEl = document.getElementById('listenStatusText');
+      const eqEl = document.getElementById('audioEqualizer');
+      if (appState.listenLive) {
+        textEl.textContent = 'Listen Live: ON';
+        eqEl.classList.remove('opacity-20');
+        showToast('Live audio listen-in enabled', '🎧');
+      } else {
+        textEl.textContent = 'Muted Listen';
+        eqEl.classList.add('opacity-20');
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast('Audio muted (live text transcript continues)', '🔇');
+      }
+    }
+
+    function userInterruptTakeOver() {
+      if (!appState.activeCall) {
+        showToast('No active call to interrupt right now.', 'ℹ️');
+        return;
+      }
+      clearInterval(appState.pickupCountdown);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      appState.activeCall.userSpeaking = true;
+      appState.activeCall.handledByAi = false;
+      document.getElementById('liveCallBadge').textContent = 'USER SPEAKING LIVE';
+      document.getElementById('liveCallBadge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold';
+
+      appendChatBubble('system', '⚡ You interrupted the AI and took over the call live!');
+      showToast('AI stepped back immediately — you are now speaking directly to the caller!', '⚡');
+    }
+
+    function sendTypedRelayToCall() {
+      const input = document.getElementById('typeToSpeakInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!appState.activeCall) {
+        showToast('Start or answer a call first to relay your typed words.', '📞');
+        return;
+      }
+
+      // Rule #21: Once user types & sends a message during the call, lock AI into Manual Type-Only Mode
+      appState.manualTypeOnlyLocked = true;
+      document.getElementById('manualTypeOnlyBanner').classList.remove('hidden');
+      document.getElementById('liveCallBadge').textContent = 'MANUAL TYPE-ONLY';
+      document.getElementById('liveCallBadge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold';
+
+      appendChatBubble('ai', `🗣️ [Speaking your exact message]: "${text}"`);
+      speakText(text, false);
+      input.value = '';
+      showToast('AI spoke your exact message & locked autonomous replies for this call.', '🔒');
+    }
+
+    function userPickUpCall() {
+      clearInterval(appState.pickupCountdown);
+      dismissTopAlert();
+      if (!appState.activeCall) {
+        showToast('No incoming call ringing right now.', '📞');
+        return;
+      }
+      appState.activeCall.userSpeaking = true;
+      appState.activeCall.handledByAi = false;
+      switchTab('call');
+      startCallTimer();
+      document.getElementById('liveCallAvatar').textContent = appState.activeCall.icon;
+      document.getElementById('liveCallerName').textContent = appState.activeCall.name;
+      document.getElementById('liveCallerNumber').textContent = appState.activeCall.number;
+      document.getElementById('liveCallBadge').textContent = 'DIRECT USER CALL';
+      document.getElementById('liveCallBadge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-extrabold';
+      document.getElementById('liveTranscriptBox').innerHTML = '';
+      appendChatBubble('system', '📞 You picked up the call directly. AI is on standby.');
+    }
+
+    function endActiveCall() {
+      clearInterval(appState.pickupCountdown);
+      clearInterval(appState.callInterval);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      if (appState.activeCall) {
+        addCallSummaryLog(
+          appState.activeCall.name,
+          appState.manualTypeOnlyLocked ? 'Manual Type-Only' : 'Handled by AI',
+          appState.manualTypeOnlyLocked
+            ? 'Handled via Manual Type-Only relay; auto-reset completed.'
+            : 'Call completed & AI automatically reset to standby.',
+          appState.activeCall.number,
+          appState.activeCall.type === 'family'
+        );
+      }
+
+      // Rule #3 & #21 Auto-Reset
+      appState.activeCall = null;
+      appState.manualTypeOnlyLocked = false;
+      appState.callSeconds = 0;
+      document.getElementById('liveCallTimer').textContent = '00:00';
+      document.getElementById('liveCallerName').textContent = 'No Active Call';
+      document.getElementById('liveCallerNumber').textContent = 'AI automatically reset & ready for next call';
+      document.getElementById('liveCallBadge').textContent = 'STANDBY';
+      document.getElementById('liveCallBadge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 font-bold';
+      document.getElementById('manualTypeOnlyBanner').classList.add('hidden');
+      document.getElementById('smsConsentCard').classList.add('hidden');
+      showToast('Call ended & AI auto-reset to standby.', '📵');
+    }
+
+    function startCallTimer() {
+      clearInterval(appState.callInterval);
+      appState.callSeconds = 0;
+      appState.callInterval = setInterval(() => {
+        appState.callSeconds += 1;
+        const mins = String(Math.floor(appState.callSeconds / 60)).padStart(2, '0');
+        const secs = String(appState.callSeconds % 60).padStart(2, '0');
+        document.getElementById('liveCallTimer').textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function appendChatBubble(role, text) {
+      const box = document.getElementById('liveTranscriptBox');
+      const div = document.createElement('div');
+      if (role === 'system') {
+        div.className = 'text-center text-[11px] py-1.5 px-3 rounded-xl bg-slate-800/80 text-sky-300 font-medium';
+        div.textContent = text;
+      } else if (role === 'ai') {
+        div.className = 'ml-auto max-w-[85%] p-3 rounded-2xl rounded-br-sm bg-sky-500/20 border border-sky-400/40 text-xs';
+        div.innerHTML = `<div class="text-[10px] font-bold text-sky-300 mb-0.5">🤖 ${escapeHtml(appState.assistantName)}</div><div>${escapeHtml(text)}</div>`;
+      } else {
+        div.className = 'mr-auto max-w-[85%] p-3 rounded-2xl rounded-bl-sm bg-slate-800 border border-slate-700 text-xs';
+        div.innerHTML = `<div class="text-[10px] font-bold text-amber-300 mb-0.5">👤 Caller</div><div>${escapeHtml(text)}</div>`;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function triggerVoiceCommandSim() {
+      showToast('Voice Command Listening: Say "Pick the call", "Interrupt", or "Cut the call"', '🎙️');
+    }
+
+    // =========================================================================
+    // RULE #6 CONSENT SMS, RULE #19 CALLBACK ALARMS & RULE #20 BANK OTP SMS
+    // =========================================================================
+    function approveAndSendSms() {
+      const msg = document.getElementById('smsConsentPreview').textContent;
+      document.getElementById('smsConsentCard').classList.add('hidden');
+      showToast(`Consent confirmed! Sent SMS: ${msg}`, '📩');
+    }
+
+    function openSmsTemplatePicker() {
+      const templates = [
+        '"I am in a meeting, will call you back in 30 mins."',
+        '"Please leave the parcel at the security gate."',
+        '"Driving right now, will call once I reach."'
+      ];
+      const current = document.getElementById('smsConsentPreview').textContent;
+      const next = templates[(templates.indexOf(current) + 1) % templates.length];
+      document.getElementById('smsConsentPreview').textContent = next;
+    }
+
+    function dismissSmsConsent() {
+      document.getElementById('smsConsentCard').classList.add('hidden');
+    }
+
+    function simulateBankOtpSms() {
+      appState.messagesList.unshift({
+        id: Date.now(),
+        sender: 'HDFC Bank',
+        phone: 'VM-HDFCBK',
+        category: 'bank',
+        isFamily: false,
+        text: '482910 is your OTP for online verification. Allowed directly to you.',
+        time: 'Just now',
+        otp: '482910'
+      });
+      renderAllMessages();
+      showTopAlert({
+        icon: '🔐',
+        tag: 'BANK OTP SMS ALLOWED • RULE #20',
+        title: 'HDFC Bank OTP: 482910',
+        subtitle: 'Delivered directly to you (duplicate alert only). AI voice OTP sharing remains locked.',
+        actionsHtml: `
+          <button onclick="copyOtpQuick('482910')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">📋 Copy OTP</button>
+          <button onclick="dismissTopAlert()" class="px-3 py-2 rounded-xl surface-sub text-xs font-bold">Dismiss</button>
+        `
+      });
+    }
+
+    function copyOtpQuick(otp) {
+      const temp = document.createElement('input');
+      temp.value = otp;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      dismissTopAlert();
+      showToast(`OTP ${otp} copied to clipboard!`, '✅');
+    }
+
+    function simulateCallbackSms() {
+      appState.messagesList.unshift({
+        id: Date.now(),
+        sender: 'Kiran',
+        phone: '+91 99887 76655',
+        category: 'personal',
+        isFamily: false,
+        text: 'Free ayyaka call cheyyi',
+        time: 'Just now',
+        hasCallbackIntent: true
+      });
+      renderAllMessages();
+      showTopAlert({
+        icon: '⏰',
+        tag: 'DUPLICATE MESSAGE ALERT • RULE #19',
+        title: 'Kiran sent: "Free ayyaka call cheyyi"',
+        subtitle: 'Set a reminder alarm so you do not forget to call back?',
+        actionsHtml: `
+          <button onclick="scheduleCallbackAlarm('Kiran', '+91 99887 76655', 15)" class="px-3 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">⏰ 15 Mins</button>
+          <button onclick="scheduleCallbackAlarm('Kiran', '+91 99887 76655', 30)" class="px-3 py-2 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-extrabold">⏰ 30 Mins</button>
+          <button onclick="scheduleCallbackAlarm('Kiran', '+91 99887 76655', 0.15)" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">⚡ 9s Demo Alarm</button>
+          <button onclick="dismissTopAlert()" class="px-2.5 py-2 rounded-xl surface-sub text-xs">Skip</button>
+        `
+      });
+    }
+
+    function scheduleCallbackAlarm(contact, phone, minutes) {
+      dismissTopAlert();
+      const id = Date.now();
+      const label = minutes < 1 ? '9 seconds (Demo)' : `${minutes} mins`;
+      appState.alarms.push({ id, contact, phone, label });
+      renderAlarmsList();
+      showToast(`Callback reminder set for ${contact} in ${label}`, '⏰');
+
+      setTimeout(() => {
+        if (!appState.alarms.some(a => a.id === id)) return;
+        showTopAlert({
+          icon: '⏰',
+          tag: 'CALLBACK REMINDER ALARM • RULE #19',
+          title: `Time to call ${contact}!`,
+          subtitle: `Scheduled callback reminder (${phone})`,
+          actionsHtml: `
+            <button onclick="removeAlarm(${id}); dismissTopAlert(); showToast('Dialing ${escapeHtml(contact)}...', '📞')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">📞 Call Now</button>
+            <button onclick="removeAlarm(${id}); dismissTopAlert();" class="px-3 py-2 rounded-xl surface-sub text-xs font-bold">Dismiss</button>
+          `
+        });
+      }, minutes * 60 * 1000);
+    }
+
+    function removeAlarm(id) {
+      appState.alarms = appState.alarms.filter(a => a.id !== id);
+      renderAlarmsList();
+    }
+
+    function renderAlarmsList() {
+      const box = document.getElementById('alarmsListContainer');
+      const badge = document.getElementById('alarmCountBadge');
+      if (!box || !badge) return;
+      badge.textContent = `${appState.alarms.length} Active`;
+      if (!appState.alarms.length) {
+        box.innerHTML = '<p class="opacity-65 py-1">No active callback alarms.</p>';
+        return;
+      }
+      box.innerHTML = appState.alarms.map(a => `
+        <div class="surface-sub p-2.5 flex items-center justify-between">
+          <div>
+            <span class="font-bold">⏰ ${escapeHtml(a.contact)}</span>
+            <span class="opacity-70 ml-1">(${escapeHtml(a.label)})</span>
+          </div>
+          <button onclick="removeAlarm(${a.id})" class="text-rose-400 font-bold px-2">Cancel</button>
+        </div>
+      `).join('');
+    }
+
+    function simulateRepeatedEmergencyCall() {
+      const now = Date.now();
+      const key = '+91 98765 43210';
+      const prev = appState.recentCallerTimestamps[key];
+      appState.recentCallerTimestamps[key] = now;
+
+      if (prev && now - prev < 120000) {
+        clearInterval(appState.pickupCountdown);
+        showTopAlert({
+          icon: '🆘',
+          tag: 'EMERGENCY OVERRIDE • 2ND CALL IN 2 MINS',
+          title: 'Rahul Sharma (+91 98765 43210)',
+          subtitle: 'Repeated call detected! Bypassing AI screening & ringing directly.',
+          actionsHtml: `
+            <button onclick="appState.activeCall={name:'Rahul Sharma',number:key,icon:'🆘',type:'emergency',callerLine:{en:'Emergency! Please pick up!',te:'అత్యవసరం! దయచేసి కాల్ ఎత్తండి!',hi:'आपातकाल! कृपया कॉल उठाएं!'}}; userPickUpCall();" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold">📞 Answer Urgent Call</button>
+          `
+        });
+      } else {
+        showToast('1st call logged. Tap again within 2 minutes to trigger Emergency Override!', '🆘');
+      }
+    }
+
+    function addCallSummaryLog(caller, status, summary, phone = '+91 98490 11223', isFamily = false) {
+      appState.callHistory.unshift({
+        id: Date.now(),
+        caller,
+        phone,
+        isFamily,
+        status,
+        summary,
+        time: 'Just now'
+      });
+      renderCallHistory();
+      renderFamilySectionExtras();
+    }
+
+    function clearCallLogs() {
+      appState.callHistory = [];
+      renderCallHistory();
+      renderFamilySectionExtras();
+    }
+
+    // =========================================================================
+    // HOME (CONTACTS & CALL HISTORY), FAMILY MESSAGES/CALLS & MESSAGES APP
+    // =========================================================================
+    function renderHomeContacts() {
+      const box = document.getElementById('homeContactsContainer');
+      if (!box) return;
+      const q = (document.getElementById('homeContactSearch')?.value || '').trim().toLowerCase();
+      const filtered = appState.contacts.filter(c =>
+        c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        box.innerHTML = '<p class="text-xs opacity-65 py-2">No matching contacts.</p>';
+        return;
+      }
+      box.innerHTML = filtered.map(c => `
+        <div class="surface-sub p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold">${escapeHtml(c.name)}</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-bold">${escapeHtml(c.tag)}</span>
+            </div>
+            <div class="text-[11px] opacity-75 font-mono">${escapeHtml(c.phone)}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="selectMessageReplyTarget('${escapeHtml(c.name)}', '${escapeHtml(c.phone)}', 'Quick message from Contacts'); switchTab('messages');" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold" title="Message">💬</button>
+            <button onclick="showToast('Calling ${escapeHtml(c.name)} (${escapeHtml(c.phone)})...', '📞')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold" title="Call">📞</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCallHistory() {
+      const box = document.getElementById('callLogsContainer');
+      if (!box) return;
+      if (!appState.callHistory.length) {
+        box.innerHTML = '<p class="opacity-65 py-2">No call history records yet.</p>';
+        return;
+      }
+      box.innerHTML = appState.callHistory.map(log => `
+        <div class="surface-sub p-3">
+          <div class="flex items-center justify-between font-bold">
+            <span>${log.isFamily ? '❤️' : '📞'} ${escapeHtml(log.caller)} <span class="text-[10px] opacity-70 font-mono">(${escapeHtml(log.phone)})</span></span>
+            <span class="text-[10px] text-emerald-400">${escapeHtml(log.status)} • ${escapeHtml(log.time)}</span>
+          </div>
+          <p class="opacity-75 mt-1">• ${escapeHtml(log.summary)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderFamilySectionExtras() {
+      const msgBox = document.getElementById('familyMessagesContainer');
+      const callBox = document.getElementById('familyCallHistoryContainer');
+      const familyNames = appState.familyMembers.map(m => m.name.toLowerCase());
+      const familyPhones = appState.familyMembers.map(m => m.phone);
+
+      const famMsgs = appState.messagesList.filter(m =>
+        m.isFamily || familyNames.includes(m.sender.toLowerCase()) || familyPhones.includes(m.phone)
+      );
+      if (msgBox) {
+        msgBox.innerHTML = famMsgs.length ? famMsgs.map(m => `
+          <div class="surface-sub p-3">
+            <div class="flex items-center justify-between font-bold">
+              <span>❤️ ${escapeHtml(m.sender)} <span class="text-[10px] opacity-70 font-mono">${escapeHtml(m.phone)}</span></span>
+              <span class="text-[10px] opacity-65">${escapeHtml(m.time)}</span>
+            </div>
+            <p class="mt-1 opacity-90">${escapeHtml(m.text)}</p>
+            <div class="mt-2 flex gap-2">
+              <button onclick="selectMessageReplyTarget('${escapeHtml(m.sender)}', '${escapeHtml(m.phone)}', '${escapeHtml(m.text)}'); switchTab('messages');" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-bold">↩️ Reply via SMS App</button>
+              <button onclick="showToast('Calling ${escapeHtml(m.sender)}...', '📞')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-extrabold">📞 Call</button>
+            </div>
+          </div>
+        `).join('') : '<p class="opacity-65 py-2">No family messages yet.</p>';
+      }
+
+      const famCalls = appState.callHistory.filter(c =>
+        c.isFamily || familyNames.includes(c.caller.toLowerCase()) || familyPhones.includes(c.phone)
+      );
+      if (callBox) {
+        callBox.innerHTML = famCalls.length ? famCalls.map(c => `
+          <div class="surface-sub p-3">
+            <div class="flex items-center justify-between font-bold">
+              <span>❤️ ${escapeHtml(c.caller)}</span>
+              <span class="text-[10px] text-emerald-400">${escapeHtml(c.status)} • ${escapeHtml(c.time)}</span>
+            </div>
+            <p class="opacity-75 mt-1">• ${escapeHtml(c.summary)}</p>
+          </div>
+        `).join('') : '<p class="opacity-65 py-2">No family call history yet.</p>';
+      }
+    }
+
+    function setMessageFilter(cat) {
+      appState.messageFilter = cat;
+      ['all', 'personal', 'bank', 'delivery'].forEach(key => {
+        const btn = document.getElementById(`msgFilter_${key}`);
+        if (!btn) return;
+        btn.className = key === cat
+          ? 'px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/50 shrink-0'
+          : 'px-3 py-1 rounded-full surface-sub shrink-0';
+      });
+      renderAllMessages();
+    }
+
+    function renderAllMessages() {
+      const box = document.getElementById('messagesInboxContainer');
+      const badge = document.getElementById('unreadMsgBadge');
+      if (!box) return;
+      const q = (document.getElementById('msgSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = appState.messagesList.filter(m => {
+        const matchCat = appState.messageFilter === 'all' || m.category === appState.messageFilter;
+        const matchQuery = !q || m.sender.toLowerCase().includes(q) || m.text.toLowerCase().includes(q) || m.phone.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+      if (badge) badge.textContent = `${appState.messagesList.length} Messages`;
+      if (!filtered.length) {
+        box.innerHTML = '<p class="text-xs opacity-65 py-4 text-center">No messages match this filter.</p>';
+        return;
+      }
+      box.innerHTML = filtered.map(m => `
+        <div onclick="selectMessageReplyTarget('${escapeHtml(m.sender)}', '${escapeHtml(m.phone)}', '${escapeHtml(m.text)}')" class="surface-sub p-3 cursor-pointer hover:border-sky-400 transition">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold">${m.isFamily ? '❤️ ' : ''}${escapeHtml(m.sender)}</span>
+              <span class="text-[10px] opacity-65 font-mono">${escapeHtml(m.phone)}</span>
+            </div>
+            <span class="text-[10px] opacity-65">${escapeHtml(m.time)}</span>
+          </div>
+          <p class="text-xs opacity-90 mt-1 leading-relaxed">${escapeHtml(m.text)}</p>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <button onclick="event.stopPropagation(); selectMessageReplyTarget('${escapeHtml(m.sender)}', '${escapeHtml(m.phone)}', '${escapeHtml(m.text)}'); document.getElementById('smsAppReplyInput').focus();" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[10px] font-bold">↩️ Reply (Main SMS App)</button>
+            ${m.otp ? `<button onclick="event.stopPropagation(); copyOtpQuick('${escapeHtml(m.otp)}')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-extrabold">📋 Copy OTP ${escapeHtml(m.otp)}</button>` : ''}
+            ${m.hasCallbackIntent ? `<button onclick="event.stopPropagation(); scheduleCallbackAlarm('${escapeHtml(m.sender)}', '${escapeHtml(m.phone)}', 15)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-bold">⏰ Set Call Alarm</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectMessageReplyTarget(sender, phone, text) {
+      appState.activeReplyTarget = { sender, phone, text };
+      document.getElementById('replyTargetLabel').textContent = `Reply to: ${sender} (${phone})`;
+      document.getElementById('activeMsgThreadPreview').textContent = `"${text}"`;
+    }
+
+    function sendReplyViaSystemMessagesApp() {
+      const input = document.getElementById('smsAppReplyInput');
+      const replyText = input.value.trim();
+      if (!replyText) return;
+      const target = appState.activeReplyTarget;
+      input.value = '';
+
+      // Trigger native system SMS app handoff (sms: URI) while keeping duplicate reader unlinked
+      const cleanPhone = encodeURIComponent(target.phone);
+      const cleanBody = encodeURIComponent(replyText);
+      try {
+        const link = document.createElement('a');
+        link.href = `sms:${cleanPhone}?body=${cleanBody}`;
+        link.click();
+      } catch (e) {
+        // Fallback in preview sandbox
+      }
+
+      appState.messagesList.unshift({
+        id: Date.now(),
+        sender: `You → ${target.sender}`,
+        phone: target.phone,
+        category: 'personal',
+        isFamily: appState.familyMembers.some(f => f.name.toLowerCase() === target.sender.toLowerCase()),
+        text: `[Sent via Main Messages App]: ${replyText}`,
+        time: 'Just now'
+      });
+      renderAllMessages();
+      renderFamilySectionExtras();
+      showToast(`Handed off to main system Messages app & sent to ${target.sender}!`, '📤');
+    }
+
+    // =========================================================================
+    // FAMILY GROUP (10 CONTACTS LIMIT) & 25 VOICES + VOICE CLONING
+    // =========================================================================
+    function renderFamilyList() {
+      const box = document.getElementById('familyListContainer');
+      document.getElementById('familySlotCounter').textContent = `${appState.familyMembers.length} / 10`;
+      box.innerHTML = appState.familyMembers.map(m => `
+        <div class="surface-sub p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold">❤️ ${escapeHtml(m.name)}</div>
+            <div class="text-[11px] opacity-75">${escapeHtml(m.phone)}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="showToast('Calling ${escapeHtml(m.name)}...', '📞')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">📞</button>
+            <button onclick="removeFamilyMember(${m.id})" class="text-xs px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Remove</button>
+          </div>
+        </div>
+      `).join('');
+      renderFamilySectionExtras();
+    }
+
+    function addFamilyMember() {
+      if (appState.familyMembers.length >= 10) {
+        showToast('Family VIP Group limit reached (Max 10 contacts).', '⚠️');
+        return;
+      }
+      const name = document.getElementById('familyNameInput').value.trim();
+      const phone = document.getElementById('familyPhoneInput').value.trim();
+      if (!name || !phone) {
+        showToast('Enter both name and phone number.', '⚠️');
+        return;
+      }
+      appState.familyMembers.push({ id: Date.now(), name, phone });
+      appState.contacts.unshift({ id: Date.now() + 1, name, phone, tag: 'Family VIP' });
+      document.getElementById('familyNameInput').value = '';
+      document.getElementById('familyPhoneInput').value = '';
+      renderFamilyList();
+      renderHomeContacts();
+      showToast(`${name} added to Family VIP Group!`, '👨‍👩‍👧‍👦');
+    }
+
+    function removeFamilyMember(id) {
+      appState.familyMembers = appState.familyMembers.filter(m => m.id !== id);
+      renderFamilyList();
+    }
+
+    function renderVoicesGrid() {
+      const grid = document.getElementById('voicesGridContainer');
+      grid.innerHTML = aiVoicesList.map(v => {
+        const active = appState.selectedVoiceId === v.id;
+        return `
+          <div class="p-2.5 rounded-xl border ${active ? 'border-sky-400 bg-sky-500/20' : 'surface-sub'} flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-extrabold">${escapeHtml(v.label)}</div>
+              <div class="text-[10px] opacity-70">${escapeHtml(v.tag)}</div>
+            </div>
+            <div class="mt-2 flex gap-1">
+              <button onclick="selectAiVoice(${v.id})" class="flex-1 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-200'}">
+                ${active ? 'Selected' : 'Select'}
+              </button>
+              <button onclick="previewAiVoice(${v.id})" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px]">▶️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAiVoice(id) {
+      appState.selectedVoiceId = id;
+      document.getElementById('activeVoiceBadge').textContent = `Active: Voice ${id}`;
+      renderVoicesGrid();
+      showToast(`Selected Voice ${id}`, '🎙️');
+    }
+
+    function previewAiVoice(id) {
+      const prev = appState.selectedVoiceId;
+      appState.selectedVoiceId = id;
+      const vProfile = aiVoicesList.find(v => v.id === id) || aiVoicesList[0];
+      playVoiceSignatureTone(vProfile);
+      const sample = {
+        en: `Hello, this is Voice ${id}, ${vProfile.tag}, speaking for ${appState.assistantName}.`,
+        te: `నమస్కారం, ఇది ${appState.assistantName} కోసం వాయిస్ ${id}.`,
+        hi: `नमस्ते, यह ${appState.assistantName} के लिए वॉइस ${id} है।`
+      }[appState.language];
+      speakText(sample, false);
+      appState.selectedVoiceId = prev;
+    }
+
+    let isRecordingClone = false;
+    function toggleVoiceCloneRecording() {
+      isRecordingClone = !isRecordingClone;
+      const label = document.getElementById('recordCloneLabel');
+      const status = document.getElementById('cloneStatusText');
+      if (isRecordingClone) {
+        label.textContent = 'Stop & Save Clone';
+        status.textContent = '🔴 Recording your voice sample... Speak naturally for a few seconds.';
+        status.className = 'text-[11px] text-rose-400 mt-2 font-bold';
+      } else {
+        label.textContent = 'Record My Voice';
+        appState.clonedVoiceProfile = { pitch: 1.03, rate: 0.96, recorded: true };
+        selectAiVoice(25);
+        status.textContent = '✅ Voice 25 calibrated to imitate your voice profile!';
+        status.className = 'text-[11px] text-emerald-400 mt-2 font-bold';
+      }
+    }
+
+    // =========================================================================
+    // BIOMETRIC (FINGERPRINT / FACE LOCK) & PIN SECURITY VAULT
+    // =========================================================================
+    function lockAppNow() {
+      document.getElementById('fpUnlockBtn').classList.toggle('hidden', !appState.fingerprintEnabled);
+      document.getElementById('faceUnlockBtn').classList.toggle('hidden', !appState.faceLockEnabled);
+      document.getElementById('pinUnlockInput').value = '';
+      document.getElementById('securityLockModal').classList.remove('hidden');
+    }
+
+    function unlockWithBiometric(method) {
+      document.getElementById('securityLockModal').classList.add('hidden');
+      showToast(`Unlocked via ${method}!`, '🔓');
+    }
+
+    function unlockWithPin() {
+      const entered = document.getElementById('pinUnlockInput').value.trim();
+      if (entered === appState.pinCode) {
+        document.getElementById('securityLockModal').classList.add('hidden');
+        showToast('PIN verified — Vault unlocked!', '🔓');
+      } else {
+        showToast('Incorrect PIN. Default is 1234.', '❌');
+      }
+    }
+
+    function updateSecurityPin() {
+      const val = document.getElementById('newPinInput').value.trim();
+      if (!/^\d{4}$/.test(val)) {
+        showToast('Please enter a valid 4-digit numeric PIN.', '⚠️');
+        return;
+      }
+      appState.pinCode = val;
+      document.getElementById('newPinInput').value = '';
+      showToast('4-digit Security PIN updated!', '🛡️');
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    // USER PROFILE STORAGE & PERSONALIZATION (SETTINGS -> PROFILE)
+    // =========================================================================
+    function loadUserProfile() {
+      try {
+        const saved = localStorage.getItem('ai_assistant_user_profile');
+        if (saved) {
+          appState.userProfile = { ...appState.userProfile, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      renderUserProfileForm();
+    }
+
+    function renderUserProfileForm() {
+      const p = appState.userProfile;
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val || '';
+      };
+      setVal('profileNameInput', p.fullName);
+      setVal('profilePhoneInput', p.phone);
+      setVal('profileEmailInput', p.email);
+      setVal('profileCityInput', p.city);
+      setVal('profileRoleInput', p.role);
+      setVal('profileEmergencyInput', p.emergencyContact);
+      setVal('profileNotesInput', p.notes);
+
+      const subEl = document.getElementById('profileSummarySub');
+      const avatarEl = document.getElementById('profileAvatarBadge');
+      const pageAvatarEl = document.getElementById('profilePageAvatar');
+      if (subEl) {
+        subEl.textContent = p.fullName
+          ? `${p.fullName} • ${p.phone || 'No phone set'}`
+          : 'Tap to add your personal information';
+      }
+      const initial = p.fullName ? p.fullName.trim().charAt(0).toUpperCase() : '👤';
+      if (avatarEl) avatarEl.textContent = initial;
+      if (pageAvatarEl) pageAvatarEl.textContent = initial;
+    }
+
+    function saveUserProfile() {
+      appState.userProfile = {
+        fullName: document.getElementById('profileNameInput').value.trim(),
+        phone: document.getElementById('profilePhoneInput').value.trim(),
+        email: document.getElementById('profileEmailInput').value.trim(),
+        city: document.getElementById('profileCityInput').value.trim(),
+        role: document.getElementById('profileRoleInput').value.trim(),
+        emergencyContact: document.getElementById('profileEmergencyInput').value.trim(),
+        notes: document.getElementById('profileNotesInput').value.trim()
+      };
+      try {
+        localStorage.setItem('ai_assistant_user_profile', JSON.stringify(appState.userProfile));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      renderUserProfileForm();
+      const badge = document.getElementById('profileSavedBadge');
+      if (badge) {
+        badge.textContent = '✓ Saved';
+        badge.className = 'text-[10px] px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 font-extrabold';
+        setTimeout(() => {
+          badge.textContent = 'Saved';
+          badge.className = 'text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold';
+        }, 1800);
+      }
+      showToast('User Profile saved & synced with AI assistant!', '👤');
+    }
+
+    function resetUserProfile() {
+      appState.userProfile = {
+        fullName: '',
+        phone: '',
+        email: '',
+        city: '',
+        role: '',
+        emergencyContact: '',
+        notes: ''
+      };
+      try {
+        localStorage.removeItem('ai_assistant_user_profile');
+      } catch (e) {}
+      renderUserProfileForm();
+      showToast('Profile fields cleared.', '🧹');
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserProfile();
+      syncLanguageLockUi();
+      renderHomeContacts();
+      renderCallHistory();
+      renderFamilyList();
+      renderAllMessages();
+      renderVoicesGrid();
+      renderAlarmsList();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    });
+  </script>
+</body>
+</html>
