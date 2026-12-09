@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="User Assistant" />
-  <title>user_assistant_v_28</title>
+  <title>user_assistant_v_31</title>
   <link id="pwaManifestLink" rel="manifest" />
   <link id="pwaIconLink" rel="icon" type="image/svg+xml" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
@@ -296,6 +296,12 @@
 
         <input id="contactAvatarUpdateInput" type="file" accept="image/*" class="hidden" onchange="handleUpdateContactAvatar(event)" />
         <div id="homeContactsContainer" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+
+        <!-- Quick Direct Dial Bar -->
+        <div class="mt-3 pt-3 border-t flex gap-2" style="border-color: var(--border-subtle);">
+          <input id="quickDialPhoneInput" type="tel" placeholder="Enter number to call directly..." onkeydown="if(event.key==='Enter') dialQuickInputNumber()" class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-900/80 border border-slate-700 focus:outline-none focus:border-emerald-400" />
+          <button onclick="dialQuickInputNumber()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold shrink-0">📞 Call</button>
+        </div>
       </div>
 
       <!-- Call History Section on Home -->
@@ -471,18 +477,18 @@
           <button id="msgFilter_delivery" onclick="setMessageFilter('delivery')" class="px-3 py-1 rounded-full surface-sub shrink-0">Delivery</button>
         </div>
 
-        <div id="messagesInboxContainer" class="mt-3 space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-      </div>
-
-      <!-- Direct Reply Box (Hands off to Main System Messages App) -->
+      <!-- Direct Reply / Compose SMS Box (Hands off to Main System Messages App) -->
       <div class="surface-card p-4 border-sky-400/40">
-        <div class="flex items-center justify-between mb-1">
-          <span id="replyTargetLabel" class="text-xs font-extrabold text-sky-300">Reply to: Kiran (+91 99887 76655)</span>
+        <div class="flex items-center justify-between mb-1.5">
+          <span id="replyTargetLabel" class="text-xs font-extrabold text-sky-300">Send via Main Messages App</span>
           <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Main SMS App</span>
         </div>
-        <p id="activeMsgThreadPreview" class="text-[11px] opacity-75 italic mb-2.5">"Free ayyaka call cheyyi"</p>
+        <p id="activeMsgThreadPreview" class="text-[11px] opacity-75 italic mb-2"></p>
+        <div class="mb-2">
+          <input id="smsRecipientPhoneInput" type="tel" placeholder="Recipient phone number (or select contact/message above)" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-900/90 border border-slate-700 focus:outline-none focus:border-sky-400" />
+        </div>
         <div class="flex gap-2">
-          <input id="smsAppReplyInput" type="text" placeholder="Type reply to send via main Messages app..." onkeydown="if(event.key==='Enter') sendReplyViaSystemMessagesApp()" class="flex-1 px-3 py-2.5 rounded-xl text-xs bg-slate-900/90 border border-slate-700 focus:outline-none focus:border-sky-400" />
+          <input id="smsAppReplyInput" type="text" placeholder="Type message & press Send..." onkeydown="if(event.key==='Enter') sendReplyViaSystemMessagesApp()" class="flex-1 px-3 py-2.5 rounded-xl text-xs bg-slate-900/90 border border-slate-700 focus:outline-none focus:border-sky-400" />
           <button onclick="sendReplyViaSystemMessagesApp()" class="accent-btn px-4 py-2.5 text-xs">Send 📤</button>
         </div>
       </div>
@@ -859,7 +865,12 @@
       messagesList: [],
       messageFilter: 'all',
       activeReplyTarget: { sender: '', phone: '', text: '' },
-      permissions: { mic: true, contacts: true, smsDuplicate: true, files: false, biometric: true },
+      permissions: {
+        contacts: true,
+        smsDuplicate: true,
+        files: false,
+        calls: true
+      },
       deviceFiles: []
     };
 
@@ -872,7 +883,16 @@
     const aiVoicesList = Array.from({ length: 25 }, (_, i) => {
       const id = i + 1;
       if (id === 25) {
-        return { id: 25, label: 'Voice 25', tag: 'My Cloned Voice', pitch: 1.04, rate: 0.98, gender: 'custom', baseFreq: 165, formant: 520 };
+        return {
+          id: 25,
+          label: 'Voice 25 (My Voice)',
+          tag: 'Personal Voice Clone',
+          pitch: 1.03,
+          rate: 0.96,
+          gender: 'clone',
+          baseFreq: 175,
+          formant: 520
+        };
       }
       const isFemale = id % 2 === 1;
       const femaleStyles = [
@@ -1563,7 +1583,48 @@
     }
 
     function triggerVoiceCommandSim() {
-      showToast('Voice Command Listening: Say "Pick the call", "Interrupt", or "Cut the call"', '🎙️');
+      const firstContact = appState.contacts.find(c => c.phone && c.phone.trim()) || appState.familyMembers.find(m => m.phone && m.phone.trim());
+      if (firstContact) {
+        showToast(`Voice Cmd: Say "Call ${firstContact.name}", "Pick the call", or "Cut the call"`, '🎙️');
+      } else {
+        showToast('Voice Command Listening: Say "Call <Name>", "Pick the call", or "Cut the call"', '🎙️');
+      }
+    }
+
+    function dialQuickInputNumber() {
+      const input = document.getElementById('quickDialPhoneInput');
+      const raw = input ? input.value.trim() : '';
+      if (!raw) {
+        showToast('Enter a phone number to dial.', '⚠️');
+        return;
+      }
+      const matched = appState.contacts.find(c => c.phone && c.phone.replace(/\D/g, '') === raw.replace(/\D/g, ''));
+      dialContactNumber(matched ? matched.name : raw, raw, matched ? matched.tag === 'Family VIP' : false);
+      if (input) input.value = '';
+    }
+
+    function dialContactNumber(name, phone, isFamily = false) {
+      const cleanNumber = String(phone || '').replace(/[^\d+]/g, '');
+      if (!cleanNumber) {
+        showToast(`No phone number saved for ${name || 'this contact'}. Edit or add number first!`, '⚠️');
+        return;
+      }
+
+      const displayName = name || cleanNumber;
+      addCallSummaryLog(displayName, 'Outgoing Call', `Dialed ${phone} directly via phone dialer.`, phone, isFamily);
+      showToast(`Dialing ${displayName} (${phone})...`, '📞');
+
+      // Trigger native mobile/desktop phone dialer (tel: URI)
+      try {
+        const dialLink = document.createElement('a');
+        dialLink.href = `tel:${cleanNumber}`;
+        dialLink.style.display = 'none';
+        document.body.appendChild(dialLink);
+        dialLink.click();
+        document.body.removeChild(dialLink);
+      } catch (e) {
+        window.location.href = `tel:${cleanNumber}`;
+      }
     }
 
     // =========================================================================
@@ -1667,7 +1728,7 @@
           title: `Time to call ${contact}!`,
           subtitle: `Scheduled callback reminder (${phone})`,
           actionsHtml: `
-            <button onclick="removeAlarm(${id}); dismissTopAlert(); showToast('Dialing ${escapeHtml(contact)}...', '📞')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">📞 Call Now</button>
+            <button onclick="removeAlarm(${id}); dismissTopAlert(); dialContactNumber('${escapeHtml(contact)}', '${escapeHtml(phone)}', false);" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">📞 Call Now</button>
             <button onclick="removeAlarm(${id}); dismissTopAlert();" class="px-3 py-2 rounded-xl surface-sub text-xs font-bold">Dismiss</button>
           `
         });
@@ -1868,7 +1929,7 @@
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button onclick="selectMessageReplyTarget('${escapeHtml(c.name)}', '${escapeHtml(c.phone)}', 'Quick message from Contacts'); switchTab('messages');" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold" title="Message">💬</button>
-            <button onclick="showToast('Calling ${escapeHtml(c.name)}...', '📞')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold" title="Call">📞</button>
+            <button onclick="dialContactNumber('${escapeHtml(c.name)}', '${escapeHtml(c.phone)}', ${c.tag === 'Family VIP'})" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold" title="Call">📞</button>
           </div>
         </div>
       `;
@@ -1912,7 +1973,7 @@
             <p class="mt-1 opacity-90">${escapeHtml(m.text)}</p>
             <div class="mt-2 flex gap-2">
               <button onclick="selectMessageReplyTarget('${escapeHtml(m.sender)}', '${escapeHtml(m.phone)}', '${escapeHtml(m.text)}'); switchTab('messages');" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-bold">↩️ Reply via SMS App</button>
-              <button onclick="showToast('Calling ${escapeHtml(m.sender)}...', '📞')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-extrabold">📞 Call</button>
+              <button onclick="dialContactNumber('${escapeHtml(m.sender)}', '${escapeHtml(m.phone)}', true)" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-extrabold">📞 Call</button>
             </div>
           </div>
         `).join('') : '<p class="opacity-65 py-2">No family messages yet.</p>';
@@ -1984,8 +2045,12 @@
       appState.activeReplyTarget = { sender, phone, text };
       const labelEl = document.getElementById('replyTargetLabel');
       const prevEl = document.getElementById('activeMsgThreadPreview');
+      const phoneInput = document.getElementById('smsRecipientPhoneInput');
       if (labelEl) {
-        labelEl.textContent = sender ? `Reply to: ${sender}${phone ? ' (' + phone + ')' : ''}` : 'Select a message above to reply';
+        labelEl.textContent = sender ? `To: ${sender}${phone ? ' (' + phone + ')' : ''}` : 'Send via Main Messages App';
+      }
+      if (phoneInput && phone) {
+        phoneInput.value = phone;
       }
       if (prevEl) {
         prevEl.textContent = text ? `"${text}"` : '';
@@ -1994,38 +2059,44 @@
 
     function sendReplyViaSystemMessagesApp() {
       const input = document.getElementById('smsAppReplyInput');
+      const phoneInput = document.getElementById('smsRecipientPhoneInput');
       const replyText = input.value.trim();
-      if (!replyText) return;
-      const target = appState.activeReplyTarget;
-      if (!target || (!target.sender && !target.phone)) {
-        showToast('Select a message or contact first to reply.', '💬');
+      const manualPhone = phoneInput ? phoneInput.value.trim() : '';
+      if (!replyText) {
+        showToast('Type a message first before pressing Send.', '⚠️');
         return;
       }
+
+      const target = appState.activeReplyTarget || {};
+      const resolvedPhone = manualPhone || target.phone || '';
+      const resolvedSender = target.sender || resolvedPhone;
+
+      if (!resolvedPhone) {
+        showToast('Enter a recipient phone number or select a contact/message first.', '⚠️');
+        return;
+      }
+
       input.value = '';
 
-      // Trigger native system SMS app handoff (sms: URI) while keeping duplicate reader unlinked
-      const cleanPhone = encodeURIComponent(target.phone);
+      // Trigger native system SMS app handoff (supports both Android ?body= and iOS &body=)
+      const cleanPhone = resolvedPhone.replace(/[^\d+]/g, '') || encodeURIComponent(resolvedPhone);
       const cleanBody = encodeURIComponent(replyText);
-      try {
-        const link = document.createElement('a');
-        link.href = `sms:${cleanPhone}?body=${cleanBody}`;
-        link.click();
-      } catch (e) {
-        // Fallback in preview sandbox
-      }
+      const isApple = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const smsUri = `sms:${cleanPhone}${isApple ? '&' : '?'}body=${cleanBody}`;
+      window.location.href = smsUri;
 
       appState.messagesList.unshift({
         id: Date.now(),
-        sender: `You → ${target.sender}`,
-        phone: target.phone,
+        sender: `You → ${resolvedSender}`,
+        phone: resolvedPhone,
         category: 'personal',
-        isFamily: appState.familyMembers.some(f => f.name.toLowerCase() === target.sender.toLowerCase()),
+        isFamily: appState.familyMembers.some(f => f.name.toLowerCase() === resolvedSender.toLowerCase() || (f.phone && f.phone === resolvedPhone)),
         text: `[Sent via Main Messages App]: ${replyText}`,
         time: 'Just now'
       });
       renderAllMessages();
       renderFamilySectionExtras();
-      showToast(`Handed off to main system Messages app & sent to ${target.sender}!`, '📤');
+      showToast(`Opening main Messages app to send to ${resolvedSender}...`, '📤');
     }
 
     // =========================================================================
@@ -2054,7 +2125,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="showToast('Calling ${escapeHtml(m.name)}...', '📞')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">📞</button>
+            <button onclick="dialContactNumber('${escapeHtml(m.name)}', '${escapeHtml(m.phone)}', true)" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">📞</button>
             <button onclick="removeFamilyMember(${m.id})" class="text-xs px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Remove</button>
           </div>
         </div>
