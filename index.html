@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B0F19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="user_assistant_v_17" />
-  <title>user_assistant_v_17</title>
+  <meta name="apple-mobile-web-app-title" content="User Assistant" />
+  <title>user_assistant_v_18</title>
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="pwaIconLink" rel="icon" type="image/svg+xml" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -174,6 +177,10 @@
         </div>
 
         <div class="flex items-center gap-1.5">
+          <button onclick="triggerAppInstall()" id="headerInstallBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/40 flex items-center gap-1" title="Install User Assistant App">
+            <span>📲</span>
+            <span>Install</span>
+          </button>
           <button onclick="requestHeaderLangEdit()" id="headerLangPill" class="px-2.5 py-1.5 rounded-xl text-xs font-bold surface-sub flex items-center gap-1" title="Locked default language">
             <span>🔒</span>
             <span id="headerLangLabel">1. English</span>
@@ -573,6 +580,17 @@
             <input id="newPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="New 4-digit PIN" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700" />
             <button onclick="updateSecurityPin()" class="accent-btn px-3.5 py-2">Save PIN</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Install App Card (PWA Home Screen Install) -->
+      <div class="surface-card p-4 border-sky-400/40">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-extrabold">📲 Install User Assistant App</h2>
+            <p class="text-[11px] opacity-75 mt-0.5">Add directly to your phone or desktop home screen as a standalone app.</p>
+          </div>
+          <button onclick="triggerAppInstall()" class="accent-btn px-4 py-2.5 text-xs shrink-0">📲 Install Now</button>
         </div>
       </div>
     </main>
@@ -2018,7 +2036,89 @@
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function setupPwaSupport() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0B0F19"/><circle cx="256" cy="256" r="168" fill="#38BDF8" fill-opacity="0.18"/><text x="256" y="305" font-size="190" text-anchor="middle" fill="#38BDF8" font-family="sans-serif">🤖</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const iconEl = document.getElementById('pwaIconLink');
+      const appleEl = document.getElementById('appleTouchIconLink');
+      if (iconEl) iconEl.href = iconUrl;
+      if (appleEl) appleEl.href = iconUrl;
+
+      const manifestData = {
+        name: 'User Assistant',
+        short_name: 'User Assistant',
+        description: 'Personal AI Call & Message Companion Assistant',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        background_color: '#0B0F19',
+        theme_color: '#0B0F19',
+        icons: [
+          {
+            src: iconUrl,
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+      try {
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestEl = document.getElementById('pwaManifestLink');
+        if (manifestEl) manifestEl.href = manifestUrl;
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('headerInstallBtn');
+      if (btn) btn.classList.add('animate-pulse');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      showToast('User Assistant installed on your device!', '🎉');
+    });
+
+    async function triggerAppInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Installing User Assistant app...', '📲');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        showToast('Tap Share (⬆️) at the bottom → "Add to Home Screen" to install!', '📲');
+      } else {
+        showToast('Open browser menu (⋮ / ⋯) → "Install User Assistant" or "Add to Home Screen"', '📲');
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      setupPwaSupport();
       loadUserProfile();
       syncLanguageLockUi();
       renderHomeContacts();
